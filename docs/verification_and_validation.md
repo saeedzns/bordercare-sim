@@ -1,6 +1,8 @@
 # Verification and Validation Report
 
-This report follows the V&V framing of Sargent (2013, `[L: Sargent2013]`):
+This report follows the V&V framing of Sargent (2011, `[L: Sargent2011]`; the
+2011 Winter Simulation Conference version was read in full, while the 2013 journal
+article `[L: Sargent2013]` was read as an abstract only):
 - **conceptual model validity**: are the theories and assumptions reasonable
   for the purpose?
 - **computerised model verification**: is the model implemented as specified?
@@ -76,10 +78,23 @@ The model is reduced to two independent M/M/c queues:
 The simulated mean queueing delay and utilisation are compared with Erlang C,
 and the class waits under a two-class priority discipline with the
 non-preemptive priority formula. An epoch correction of +Δ/2 is applied.
-Results (10 replications × 2 regions, 500-day observation window; test seed
-2024) are in `results/development_summary/benchmark_mmc.csv`:
+Results (20 replications × 2 regions, 500-day observation window, 60-day
+follow-up; test seed 2024) are in `results/development_summary/benchmark_mmc.csv`:
 
-BENCHMARK_TABLE
+| Case | Quantity | Analytic | Simulated mean ± 95% half-width | Relative error | Within CI |
+|---|---|---|---|---|---|
+| FCFS c=10 rho=0.8 | wq_h | 9.870 | 10.034 ± 1.244 | +1.7% | yes |
+| FCFS c=10 rho=0.8 | utilisation | 0.800 | 0.806 ± 0.008 | +0.8% | yes |
+| FCFS c=10 rho=0.9 | wq_h | 32.149 | 33.682 ± 5.140 | +4.8% | yes |
+| FCFS c=10 rho=0.9 | utilisation | 0.900 | 0.906 ± 0.008 | +0.7% | yes |
+| FCFS c=30 rho=0.85 | wq_h | 3.212 | 3.308 ± 0.465 | +3.0% | yes |
+| FCFS c=30 rho=0.85 | utilisation | 0.850 | 0.852 ± 0.004 | +0.2% | yes |
+| Priority c=10 rho=0.8 p_urgent=0.3 | wq_h | 9.870 | 10.011 ± 1.261 | +1.4% | yes |
+| Priority c=10 rho=0.8 p_urgent=0.3 | utilisation | 0.800 | 0.806 ± 0.008 | +0.8% | yes |
+| Priority c=10 rho=0.8 p_urgent=0.3 | wq_urgent_h | 2.634 | 2.631 ± 0.184 | -0.1% | yes |
+| Priority c=10 rho=0.8 p_urgent=0.3 | wq_standard_h | 12.971 | 13.200 ± 1.766 | +1.8% | yes |
+
+Waiting times are in hours. All analytic values lie inside the simulation's 95% intervals. The simulated values are slightly above the analytic ones in most cases (waits +1% to +5%, utilisation +0.2% to +0.8%). The cases share the test seed, so their sampling errors are correlated and should not be read as independent confirmations. A small positive bias from the hourly decision grid cannot be excluded, but it is not detectable at this precision.
 
 ### 2.4 Optimisation verification (`tests/test_optimization.py`)
 
