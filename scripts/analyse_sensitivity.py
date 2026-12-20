@@ -86,11 +86,12 @@ def main() -> None:
               "| Scenario | Comparison | variant Δ (pp) | 95% CI | frozen Δ (pp) | frozen 95% CI |",
               "|---|---|---|---|---|---|"]  # fmt: skip
         for _, r in sub.iterrows():
-            fz = ("–" if pd.isna(r.frozen_mean) else f"{r.frozen_mean * 100:.2f}")
+            fz = "–" if pd.isna(r.frozen_mean) else f"{r.frozen_mean * 100:.2f}"
             fci = ("–" if pd.isna(r.frozen_mean) else
                    f"[{r.frozen_ci95_lo * 100:.2f}, {r.frozen_ci95_hi * 100:.2f}]")  # fmt: skip
             vci = f"[{r.ci95_lo * 100:.2f}, {r.ci95_hi * 100:.2f}]"
-            L.append(f"| {r.scenario} | {r.comparison} | {r['mean'] * 100:.2f} | {vci} | {fz} | {fci} |")
+            row = [r.scenario, r.comparison, f"{r['mean'] * 100:.2f}", vci, fz, fci]
+            L.append("| " + " | ".join(row) + " |")
         L.append("")
     (SENS / "sensitivity_report.md").write_text("\n".join(L) + "\n")
     print(f"{len(out)} rows written")
