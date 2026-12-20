@@ -30,7 +30,7 @@ FROZEN_INPUTS = [
     "src/bordercare/analysis.py",
     "src/bordercare/demand.py",
     "src/bordercare/entities.py",
-    "src/bordercare/experiment.py",
+    "src/bordercare/experiments.py",
     "src/bordercare/forecasting.py",
     "src/bordercare/metrics.py",
     "src/bordercare/optimization.py",

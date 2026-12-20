@@ -306,7 +306,7 @@ def main() -> None:
                     ("exploratory_comparisons", expl), ("concealment_RQ6", conc),
                     ("crn_efficiency", crn), ("scenario_contrasts", contr),
                     ("solver_diagnostics", diag), ("excluded_replications", bad)]:  # fmt: skip
-        t.to_csv(out / f"{name}.csv", index=False, float_format="%.10g", lineterminator="\n")
+        t.to_csv(out / f"{name}.csv", index=False, float_format="%.15g", lineterminator="\n")
 
     fig_means(summ, "Y", "Y: share delayed > 4 h (%)", figs / "fig1_Y_by_scenario.png",
               scenarios, policies,

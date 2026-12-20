@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from bordercare.experiment import Task, run_grid
+from bordercare.experiments import Task, run_grid
 from bordercare.seeds import DEV_MASTER_SEED, N_DEV_REPS, check_seed
 
 ROOT = Path(__file__).resolve().parents[1]

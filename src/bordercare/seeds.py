@@ -14,7 +14,7 @@ DEV_MASTER_SEED = 20261218  # development (Milestone 3)
 EVAL_MASTER_SEED = 90000001  # frozen evaluation (Milestone 4) - protected
 SENSITIVITY_MASTER_SEED = 31000001  # exploratory sensitivity analyses (after evaluation)
 N_DEV_REPS = 30
-N_EVAL_REPS = 100
+N_EVAL_REPS = 300
 
 PURPOSES = ("development", "evaluation", "reproduction", "sensitivity", "exploratory")
 

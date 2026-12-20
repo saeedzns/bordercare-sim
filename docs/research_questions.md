@@ -19,7 +19,8 @@ All findings concern a **synthetic** model. "Improves access" always means
 ## Common definitions (preliminary; final in the protocol)
 
 - **Cohort**: all patients arriving during the 90-day observation window that
-  follows a 30-day warm-up, pooled over both regions unless stated otherwise.
+  follows the warm-up (preliminary 30 days; frozen at **90 days**, see
+  `docs/experiment_protocol.md`), pooled over both regions unless stated otherwise.
 - **Primary outcome `Y`**: proportion of the cohort whose *admission delay*
   exceeds the illustrative threshold θ = 4 h. Admission delay is the time from
   arrival to physical arrival at a hospital bed, including travel and

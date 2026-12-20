@@ -291,7 +291,33 @@ def solve_lexicographic(p: Problem, time_limit_s: float = 2.0, merged: bool = Tr
     best = [0] * 5
     res = None
     max_gap = 0.0
+    # Proven bounds used to skip a stage when the incumbent already attains them:
+    # L3 <= min(#blocking candidates with an edge, total free aftercare);
+    # L4 >= 0 and L5 >= L1 * min x-minutes + L3 * min y-minutes.
+    n_blk = len({j for j, _ in p.y_edges})
+    ub3 = min(n_blk, sum(p.free[a] for a in p.aftercare))
+    min_xm = min(p.x_minutes) if p.x_minutes else 0.0
+    min_ym = min(p.y_minutes) if p.y_minutes else 0.0
+    n_solves = 0
+    xr = None
     for k, (levels, c) in enumerate(stages):
+        if xr is not None:
+            l1 = float(vecs[0] @ xr)
+            l3 = float(vecs[2] @ xr)
+            if levels == (2,) and round(l3) == ub3:
+                skip = True
+            elif levels[0] == 3 and 2 not in levels and round(-float(vecs[3] @ xr)) == 0:
+                skip = round(-float(vecs[4] @ xr)) == round(l1 * min_xm + l3 * min_ym)
+            else:
+                skip = False
+            if skip:  # incumbent provably optimal for this stage's levels: fix them
+                for lv in levels:
+                    best[lv] = int(round(float(vecs[lv] @ xr)))
+                    A.append(vecs[lv])
+                    lbs.append(best[lv] - 0.5)
+                    ubs.append(np.inf)
+                continue
+        n_solves += 1
         res = milp(
             -c,
             integrality=np.ones(n),
@@ -305,7 +331,7 @@ def solve_lexicographic(p: Problem, time_limit_s: float = 2.0, merged: bool = Tr
         if res.status != 0 or res.x is None:
             return SolveResult(
                 False, int(res.status), f"stage {k + 1}: {res.message}", tuple(best),
-                np.zeros(nx), np.zeros(ny), time.perf_counter() - t0, k + 1, max_gap,
+                np.zeros(nx), np.zeros(ny), time.perf_counter() - t0, n_solves, max_gap,
             )  # fmt: skip
         xr = np.round(res.x)
         for lv in levels:  # fix each level of this stage at its attained value
@@ -314,10 +340,11 @@ def solve_lexicographic(p: Problem, time_limit_s: float = 2.0, merged: bool = Tr
             A.append(vecs[lv])
             lbs.append(val - 0.5)
             ubs.append(np.inf)
-    x = np.round(res.x[:nx]).astype(int)
-    y = np.round(res.x[nx : nx + ny]).astype(int)
+    res_x = xr
+    x = res_x[:nx].astype(int)
+    y = res_x[nx : nx + ny].astype(int)
     lv = (best[0], best[1], best[2], -best[3], -best[4])
-    return SolveResult(True, 0, "optimal", lv, x, y, time.perf_counter() - t0, len(stages),
+    return SolveResult(True, 0, "optimal", lv, x, y, time.perf_counter() - t0, n_solves,
                        max_gap)  # fmt: skip
 
 
@@ -414,6 +441,7 @@ class MilpPolicy(Policy):
             "shortcut_none": 0,
             "shortcut_home": 0,
             "solved": 0,
+            "solver_calls": 0,
             "optimal": 0,
             "timeouts": 0,
             "failures": 0,
@@ -455,6 +483,7 @@ class MilpPolicy(Policy):
             res = solve_lexicographic(p, self.time_limit_s)
         else:
             res = solve_weighted(p, self.weights, self.time_limit_s)
+        d["solver_calls"] += res.n_solves
         d["runtime_total_s"] += res.runtime_s
         d["runtime_max_s"] = max(d["runtime_max_s"], res.runtime_s)
         d["max_gap"] = max(d["max_gap"], res.max_gap)

@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from freeze_tools import verify_freeze_inputs  # noqa: E402
 
-from bordercare.experiment import Task, run_grid  # noqa: E402
+from bordercare.experiments import Task, run_grid  # noqa: E402
 from bordercare.scenarios import load_scenarios, load_yaml  # noqa: E402
 from bordercare.seeds import (  # noqa: E402
     DEV_MASTER_SEED,

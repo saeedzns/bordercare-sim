@@ -57,7 +57,7 @@ def main() -> int:
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
 
-    from bordercare.experiment import Task, run_grid
+    from bordercare.experiments import Task, run_grid
     from bordercare.seeds import EVAL_MASTER_SEED, N_EVAL_REPS, check_seed
 
     ref = pd.read_csv(FROZEN / "raw_results.csv", keep_default_na=False, na_values=["nan"],

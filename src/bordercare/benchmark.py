@@ -56,6 +56,7 @@ def mmc_config(
     epoch_h: float = 0.1,
     warmup_days: float = 60,
     observation_days: float = 600,
+    followup_days: float = 5,
 ) -> ModelConfig:
     """Configuration that reduces each region to an M/M/c queue."""
     mu_per_day = 1.0 / mean_los_days
@@ -65,7 +66,7 @@ def mmc_config(
             "run": {
                 "warmup_days": warmup_days,
                 "observation_days": observation_days,
-                "followup_days": 5,
+                "followup_days": followup_days,
             },
             "decision": {"epoch_hours": epoch_h},
             "network": {

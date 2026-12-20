@@ -1,6 +1,6 @@
 # Conceptual Model — BorderCare-Sim
 
-Status: **Milestone 0 draft, for owner review.** No simulation code exists yet.
+Status: **implemented (Milestones 1–2); not reviewed by the owner.** Changes made during development are listed in `docs/experiment_protocol.md` §10: warm-up 90 days, P3 α = 0.1. The code is in `src/bordercare/`.
 Every numerical value here is an **illustrative assumption** (tag `[A]`) unless
 it is tagged as a literature-informed choice (`[L: source id]`, see
 `docs/source_register.md`). None of the parameters describe a real hospital,

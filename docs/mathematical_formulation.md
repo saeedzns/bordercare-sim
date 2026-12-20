@@ -1,9 +1,10 @@
 # Mathematical Formulation of the Allocation Policies
 
-Status: **Milestone 0 proposal, for owner review.** Formulation P2 has been
-checked against exhaustive enumeration on the worked example in §6
-(`scripts/m0_worked_example.py`). The production implementation and the full
-verification suite are Milestone 2 work.
+Status: **implemented and verified (Milestone 2).** This formulation was
+proposed at Milestone 0 and checked against exhaustive enumeration on the
+worked example in §8 (`scripts/m0_worked_example.py`). §9 records how it is
+implemented (`src/bordercare/optimization.py`) and verified
+(`tests/test_optimization.py`). The owner has not reviewed it.
 
 Notation follows `docs/conceptual_model.md`. Time is in hours unless stated.
 
@@ -192,16 +193,19 @@ therefore a plausible result.**
 - Solver: `scipy.optimize.milp` (HiGHS backend; Huangfu & Hall 2018
   `[L: HuangfuHall2018]`; Virtanen et al. 2020 `[L: SciPy2020]`). There is a
   time limit per solve (preliminary: 2 s), with `mip_rel_gap = 0`.
-- Logged for every epoch solve: status, feasibility, objective per level,
-  wall-clock time, MIP gap (when reported), and the number of variables and
-  constraints.
+- Recorded per run, aggregated over epochs (as implemented): epochs,
+  shortcut epochs, solver calls, optimal solves, timeouts, failures,
+  fallbacks, total, mean and maximum solve time, maximum MIP gap, maximum
+  number of variables, and for P3 the protection activity and forecast MAE.
+  Per-epoch objective levels are available in the decision info, but they are
+  not archived.
 - **Fallback.** If any level returns anything other than "optimal" (timeout,
   numerical failure, infeasible), the epoch decision reverts to the P1 rule
   for that epoch. The fallback event and its cause are logged and counted.
   A P1 decision is always feasible, and so is defer-all. P2 with zero cross-border
   edges is never infeasible, because `d_i = z_j = 1` and `α = β = 0` is always
   a feasible solution.
-- **Trivial-epoch shortcut (candidate, to be verified in M2).** If every
+- **Trivial-epoch shortcut (verified in M2, see §9.3).** If every
   waiting patient can be admitted at home and every blocking patient placed at
   home, then the all-home assignment attains the best possible L1, L2 and L3
   and the minimum L4 = 0 and L5. The solver call may then be skipped. This is
@@ -254,7 +258,7 @@ ineligible), `y_{R,NL}, y_{R,DE}`.
 `scripts/m0_worked_example.py` reproduces this table by enumeration. It also
 solves the sequential MILP with HiGHS and asserts that the two optima agree.
 
-## 8. Implementation notes (Milestone 2)
+## 9. Implementation notes (Milestone 2)
 
 These notes record how `src/bordercare/optimization.py` implements §3–§5.
 Each item is verified by a test in `tests/test_optimization.py`.
@@ -298,3 +302,15 @@ Each item is verified by a test in `tests/test_optimization.py`.
    last 7 days. Protection is `π_h = max(0, ⌈λ̂_r(t, t+H_f) − μ̂_h H_f⌉)`, where
    `λ̂_r` already counts only local-only arrivals, so the factor `p̂_r` of §5 is
    implicit. The forecast MAE is evaluated after the fact and reported.
+8. **Merged and skipped stages (exact).** Levels (L1, L2) and (L4, L5) are
+   each optimised in one solve using exact integer weights, with
+   `W1 = Σq + 1 > range(L2)` and `W4 = Σ minutes + 1 > range(L5)`. Nominal
+   minutes are integers. After each stage every level is fixed separately. A
+   stage is skipped if the incumbent already attains a proven bound:
+   - L3 equals `min(#blocking candidates, Σ free aftercare)`; or
+   - L4 = 0 and L5 = `L1·min x-minutes + L3·min y-minutes`.
+
+   The skipped levels are still fixed. Equality of all five optimal levels
+   with the five-stage procedure is tested on 40 random instances
+   (`test_merged_stages_equal_five_stage_procedure`), and with enumeration on
+   60 instances.

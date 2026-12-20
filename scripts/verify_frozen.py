@@ -6,7 +6,7 @@ Checks
 2. the frozen inputs (FREEZE.json) still match the current repository (a change is
    reported; it does not invalidate archived results but means the current code is
    not the code that produced them);
-3. the raw results contain the complete grid (10 scenarios x 4 policies x 100
+3. the raw results contain the complete grid (10 scenarios x 4 policies x 300
    replications) with the evaluation master seed and the frozen config hashes.
 
 Exit code 0 only if checks 1 and 3 pass and check 2 reports no change.
