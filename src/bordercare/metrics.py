@@ -52,6 +52,9 @@ def _subset_metrics(prefix: str, m: np.ndarray, d: dict, theta: float) -> dict:
     return out
 
 
+SECONDARY_THETAS = (2.0, 8.0)
+
+
 def compute_metrics(res: SimResult, table: PatientTable, theta_h: float = 4.0) -> dict:
     """All replication-level metrics for one run, as a flat dict."""
     cfg = res.cfg
@@ -75,6 +78,9 @@ def compute_metrics(res: SimResult, table: PatientTable, theta_h: float = 4.0) -
 
     out: dict[str, float] = {}
     out.update(_subset_metrics("", cohort, d, theta_h))
+    for th in SECONDARY_THETAS:  # exploratory threshold sensitivity (protocol §9)
+        dl = np.where(in_bed, res.t_bed - t_arr > th, (T - t_arr) > th)
+        out[f"Y_theta{th:g}"] = float(dl[cohort].mean()) if cohort.any() else float("nan")
     for r_id, r in enumerate(REGIONS):
         out.update(_subset_metrics(f"{r}_", cohort & (table.region == r_id), d, theta_h))
     out.update(_subset_metrics("urgent_", cohort & table.urgent, d, theta_h))

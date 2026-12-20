@@ -1,0 +1,53 @@
+# Exploratory sensitivity analyses (docs/experiment_protocol.md §9).
+# Run AFTER the frozen evaluation, master seed 31000001 (never the evaluation seed),
+# replications 0-29. Results are exploratory and are labelled as such.
+# Threshold sensitivity (theta = 2 h, 8 h) needs no extra runs: Y_theta2 / Y_theta8 are
+# recorded in the main evaluation as secondary exploratory metrics.
+
+epoch_0p5h:
+  description: Decision epoch 0.5 h instead of 1 h
+  scenarios: [S01, S03, S05]
+  policies: [P0, P1, P2, P3]
+  overrides: {decision: {epoch_hours: 0.5}}
+epoch_2h:
+  description: Decision epoch 2 h instead of 1 h
+  scenarios: [S01, S03, S05]
+  policies: [P0, P1, P2, P3]
+  overrides: {decision: {epoch_hours: 2.0}}
+weights_nonhome_0p25:
+  description: P2 with a single non-dominant weighted objective (non-home penalty 0.25 admissions)
+  scenarios: [S01, S03, S09, S10]
+  policies: [P1, P2]
+  policy_overrides:
+    P2: {milp: {weights: {admission: 1.0, priority: 0.0001, aftercare: 0.5, non_home: 0.25, minutes: 0.001}}}
+weights_nonhome_0p75:
+  description: P2 with a single non-dominant weighted objective (non-home penalty 0.75 admissions)
+  scenarios: [S01, S03, S09, S10]
+  policies: [P1, P2]
+  policy_overrides:
+    P2: {milp: {weights: {admission: 1.0, priority: 0.0001, aftercare: 0.5, non_home: 0.75, minutes: 0.001}}}
+los_cv_low:
+  description: Hospital LOS coefficient of variation 0.9 -> 0.63 (-30%)
+  scenarios: [S01, S03]
+  policies: [P0, P1, P2]
+  overrides: {patients: {hospital_los: {cv: 0.63}}}
+los_cv_high:
+  description: Hospital LOS coefficient of variation 0.9 -> 1.17 (+30%)
+  scenarios: [S01, S03]
+  policies: [P0, P1, P2]
+  overrides: {patients: {hospital_los: {cv: 1.17}}}
+urgent_eligible:
+  description: Assumption A4 relaxed - urgent patients cross-border eligible with probability 0.5
+  scenarios: [S01, S03, S05]
+  policies: [P0, P1, P2]
+  overrides: {patients: {p_elig_hospital: {urgent: 0.5}}}
+forecast_horizon_6h:
+  description: P3 protection horizon H_f = 6 h instead of 12 h
+  scenarios: [S01, S03, S05]
+  policies: [P2, P3]
+  policy_overrides: {P3: {forecast: {horizon_hours: 6}}}
+forecast_horizon_24h:
+  description: P3 protection horizon H_f = 24 h instead of 12 h
+  scenarios: [S01, S03, S05]
+  policies: [P2, P3]
+  policy_overrides: {P3: {forecast: {horizon_hours: 24}}}

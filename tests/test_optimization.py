@@ -277,3 +277,15 @@ def test_no_future_information_leakage(name):
     assert len(before) > 0
     assert before == [d for d in pert.decision_log if d[0] < cut]
     assert base.decision_log != pert.decision_log  # the change does matter later
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_merged_stages_equal_five_stage_procedure(seed):
+    rng = np.random.default_rng(3000 + seed)
+    snap = make_snapshot(rng, int(rng.integers(0, 15)), int(rng.integers(0, 8)))
+    prot = {"H_NL": int(rng.integers(0, 3)), "H_DE": int(rng.integers(0, 3))} if seed % 2 else None
+    p = opt.build_problem(snap, True, protection=prot)
+    a = opt.solve_lexicographic(p, merged=True)
+    b = opt.solve_lexicographic(p, merged=False)
+    assert a.ok and b.ok and a.levels == b.levels
+    assert a.n_solves <= 3

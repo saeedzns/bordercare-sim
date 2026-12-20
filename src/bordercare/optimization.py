@@ -262,19 +262,36 @@ def level_vectors(p: Problem, n: int) -> list[np.ndarray]:
     return vecs
 
 
-def solve_lexicographic(p: Problem, time_limit_s: float = 2.0) -> SolveResult:
+def solve_lexicographic(p: Problem, time_limit_s: float = 2.0, merged: bool = True) -> SolveResult:
+    """Sequential lexicographic optimisation of L1..L5.
+
+    With ``merged=True`` adjacent levels are combined with exact integer weights:
+    (L1, L2) as ``W1*L1 + L2`` with ``W1 = sum(q) + 1`` (> range of L2), and
+    (L4, L5) as ``W4*L4 + L5`` with ``W4 = sum(minutes) + 1`` (> range of L5,
+    requires integer nominal minutes). This is equivalent to the 5-stage
+    procedure (same optimal levels) but needs 3 solver calls instead of 5.
+    After each stage every level of that stage is fixed separately.
+    """
     rows, lb, ub, n, nx, ny = _matrices(p)
     t0 = time.perf_counter()
     if nx + ny == 0:  # nothing can be assigned
         return SolveResult(True, 0, "empty", (0, 0, 0, 0, 0), np.zeros(0, int),
                            np.zeros(0, int), 0.0, 0, 0.0)  # fmt: skip
-    vecs = level_vectors(p, n)
-    A = [r for r in rows]
+    vecs = level_vectors(p, n)  # all to be maximised
+    minutes_int = all(float(m).is_integer() for m in p.x_minutes + p.y_minutes)
+    if merged and minutes_int:
+        w1 = float(sum(p.q[i] for i, _ in p.x_edges) + 1)
+        w4 = float(sum(p.x_minutes) + sum(p.y_minutes) + 1)
+        stages = [((0, 1), w1 * vecs[0] + vecs[1]), ((2,), vecs[2]),
+                  ((3, 4), w4 * vecs[3] + vecs[4])]  # fmt: skip
+    else:
+        stages = [((k,), vecs[k]) for k in range(5)]
+    A = list(rows)
     lbs, ubs = list(lb), list(ub)
-    best: list[int] = []
+    best = [0] * 5
     res = None
     max_gap = 0.0
-    for k, c in enumerate(vecs):
+    for k, (levels, c) in enumerate(stages):
         res = milp(
             -c,
             integrality=np.ones(n),
@@ -287,18 +304,21 @@ def solve_lexicographic(p: Problem, time_limit_s: float = 2.0) -> SolveResult:
             max_gap = max(max_gap, float(gap))
         if res.status != 0 or res.x is None:
             return SolveResult(
-                False, int(res.status), f"level {k + 1}: {res.message}", tuple(best),
+                False, int(res.status), f"stage {k + 1}: {res.message}", tuple(best),
                 np.zeros(nx), np.zeros(ny), time.perf_counter() - t0, k + 1, max_gap,
             )  # fmt: skip
-        val = int(round(-res.fun))
-        best.append(val)
-        A.append(c)
-        lbs.append(val - 0.5)
-        ubs.append(np.inf)
+        xr = np.round(res.x)
+        for lv in levels:  # fix each level of this stage at its attained value
+            val = int(round(float(vecs[lv] @ xr)))
+            best[lv] = val
+            A.append(vecs[lv])
+            lbs.append(val - 0.5)
+            ubs.append(np.inf)
     x = np.round(res.x[:nx]).astype(int)
     y = np.round(res.x[nx : nx + ny]).astype(int)
     lv = (best[0], best[1], best[2], -best[3], -best[4])
-    return SolveResult(True, 0, "optimal", lv, x, y, time.perf_counter() - t0, 5, max_gap)
+    return SolveResult(True, 0, "optimal", lv, x, y, time.perf_counter() - t0, len(stages),
+                       max_gap)  # fmt: skip
 
 
 def solve_weighted(p: Problem, weights: dict[str, float], time_limit_s: float = 2.0):

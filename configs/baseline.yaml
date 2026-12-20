@@ -3,7 +3,7 @@
 # Internal time unit: hours. Day-based fields are converted by the loader.
 
 run:
-  warmup_days: 30          # discarded for outcome purposes (cohort starts after warm-up)
+  warmup_days: 90          # discarded for outcome purposes (cohort starts after warm-up)
   observation_days: 90     # cohort = arrivals in [warmup, warmup + observation)
   followup_days: 30        # arrivals continue; not part of the cohort
 

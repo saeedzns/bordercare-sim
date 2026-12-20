@@ -9,7 +9,7 @@ def test_all_scenarios_load_and_hash_differs():
     hashes = set()
     for sid in load_scenarios():
         cfg = scenario_config(sid)
-        assert cfg.horizon_h == 150 * 24
+        assert cfg.horizon_h == 210 * 24
         hashes.add(cfg.config_hash())
     assert len(hashes) == len(load_scenarios())
 
@@ -66,7 +66,7 @@ def test_input_distributions_match_specification():
     ac = np.concatenate([t.los_ac for t in tabs]) / 24
     urg = np.concatenate([t.urgent for t in tabs])
     need = np.concatenate([t.needs_ac for t in tabs])
-    n_nl = np.mean([np.sum(t.region == 0) for t in tabs]) / 150
+    n_nl = np.mean([np.sum(t.region == 0) for t in tabs]) / (cfg.horizon_h / 24)
     assert abs(los.mean() - 5.0) < 0.15 and abs(los.std() / los.mean() - 0.9) < 0.08
     assert abs(ac.mean() - 12.0) < 0.4
     assert abs(urg.mean() - 0.30) < 0.02 and abs(need.mean() - 0.25) < 0.02

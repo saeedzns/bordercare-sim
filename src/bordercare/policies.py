@@ -42,9 +42,12 @@ def greedy_decision(snap: Snapshot, cross_border: bool) -> Decision:
     fac = snap.facilities
     avail = {n: s.free - s.overflow for n, s in fac.items()}
     dec = Decision()
+    regions = {s.region for s in fac.values()}
+    # facilities in preference order (home region first, then by name), per home region
+    ac_pref = {r: sorted(snap.aftercare(), key=lambda a: (fac[a].region != r, a)) for r in regions}
+    h_pref = {r: sorted(snap.hospitals(), key=lambda h: (fac[h].region != r, h)) for r in regions}
     for bp in sorted(snap.blocking, key=lambda b: (b.t_ready, b.pid)):
-        options = sorted(snap.aftercare(), key=lambda a: (fac[a].region != bp.region, a))
-        for a in options:
+        for a in ac_pref[bp.region]:
             home = fac[a].region == bp.region
             if not home and not (cross_border and bp.elig_cross):
                 continue
@@ -54,8 +57,7 @@ def greedy_decision(snap: Snapshot, cross_border: bool) -> Decision:
                 avail[bp.hospital] += 1
                 break
     for wp in sorted(snap.waiting, key=lambda w: (not w.urgent, w.t_arr, w.pid)):
-        options = sorted(snap.hospitals(), key=lambda h: (fac[h].region != wp.region, h))
-        for h in options:
+        for h in h_pref[wp.region]:
             home = fac[h].region == wp.region
             if not home and not (cross_border and wp.elig_cross):
                 continue

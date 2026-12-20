@@ -13,6 +13,6 @@ P3:
   milp: {time_limit_s: 2.0, priority_base: 1000}
   forecast:
     horizon_hours: 12          # H_f (fixed at Milestone 0)
-    smoothing_alpha: 0.3       # set on development data (docs/development_report.md)
+    smoothing_alpha: 0.1       # selected on development data (docs/development_report.md)
     profile_days: 28           # days of history for the hour-of-day profile
     release_window_days: 7     # moving-average window for bed releases
