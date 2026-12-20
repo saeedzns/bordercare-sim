@@ -34,12 +34,8 @@ waiting = {"A": ("NL", False, True, 6.0), "B": ("NL", False, False, 2.0)}
 # aftercare-ready (bed-blocking) patients: id -> (home region, hospital, eligible?)
 blocked = {"R": ("NL", "H_NL", True)}
 
-x_edges = [
-    (i, h) for i, (r, _, e, _) in waiting.items() for h in free_beds if REG[h] == r or e
-]
-y_edges = [
-    (j, a) for j, (r, _, e) in blocked.items() for a in free_ac if REG[a] == r or e
-]
+x_edges = [(i, h) for i, (r, _, e, _) in waiting.items() for h in free_beds if REG[h] == r or e]
+y_edges = [(j, a) for j, (r, _, e) in blocked.items() for a in free_ac if REG[a] == r or e]
 
 
 def q(i: str) -> int:
@@ -52,9 +48,7 @@ def levels(xs: set, ys: set) -> tuple[int, int, int, int, int]:
     L1 = len(xs)
     L2 = sum(q(i) for i, _ in xs)
     L3 = len(ys)
-    L4 = sum(REG[h] != waiting[i][0] for i, h in xs) + sum(
-        REG[a] != blocked[j][0] for j, a in ys
-    )
+    L4 = sum(REG[h] != waiting[i][0] for i, h in xs) + sum(REG[a] != blocked[j][0] for j, a in ys)
     L5 = sum(travel_min[(waiting[i][0], h)] for i, h in xs) + sum(
         travel_min[(blocked[j][1], a)] for j, a in ys
     )
@@ -127,10 +121,7 @@ def milp_lexicographic():
         lb.append(-np.inf)
         ub.append(g)
     for h, f in free_beds.items():  # sum x_ih - departures_h <= f_h
-        A.append(
-            [int(e[1] == h) for e in x_edges]
-            + [-int(blocked[e[0]][1] == h) for e in y_edges]
-        )
+        A.append([int(e[1] == h) for e in x_edges] + [-int(blocked[e[0]][1] == h) for e in y_edges])
         lb.append(-np.inf)
         ub.append(f)
     c_levels = [  # coefficients of each level, all to be MAXIMISED
@@ -156,8 +147,8 @@ def milp_lexicographic():
         A.append(c)
         lb.append(val - 0.5)
         ub.append(np.inf)  # fix level (integer-valued)
-    xs = {e for e, v in zip(x_edges, res.x) if v > 0.5}
-    ys = {e for e, v in zip(y_edges, res.x[len(x_edges) :]) if v > 0.5}
+    xs = {e for e, v in zip(x_edges, res.x, strict=False) if v > 0.5}
+    ys = {e for e, v in zip(y_edges, res.x[len(x_edges) :], strict=True) if v > 0.5}
     return tuple(optimum), xs, ys
 
 
@@ -172,9 +163,7 @@ if __name__ == "__main__":
         xs, ys = greedy(cb)
         print(f"\n{name}: x={sorted(xs)} y={sorted(ys)} levels={levels(xs, ys)}")
     opt, xs, ys = milp_lexicographic()
-    print(
-        f"\nP2 MILP (sequential lexicographic): x={sorted(xs)} y={sorted(ys)} levels={opt}"
-    )
+    print(f"\nP2 MILP (sequential lexicographic): x={sorted(xs)} y={sorted(ys)} levels={opt}")
     assert opt == sols[0][0], "MILP optimum differs from enumeration"
     assert sum(1 for s in sols if s[0] == sols[0][0]) == 1, "optimum not unique"
     print("MILP optimum equals unique enumeration optimum: OK")

@@ -253,3 +253,48 @@ ineligible), `y_{R,NL}, y_{R,DE}`.
 
 `scripts/m0_worked_example.py` reproduces this table by enumeration. It also
 solves the sequential MILP with HiGHS and asserts that the two optima agree.
+
+## 8. Implementation notes (Milestone 2)
+
+These notes record how `src/bordercare/optimization.py` implements §3–§5.
+Each item is verified by a test in `tests/test_optimization.py`.
+
+1. **Exact candidate truncation.** Waiting patients are grouped by (home region,
+   priority class, effective cross-border eligibility). Members of a group have
+   the same feasible edges and the same L1, L3, L4 and L5 coefficients. Their L2
+   score does not increase with arrival order. An exchange argument shows that
+   some lexicographic optimum only assigns the `K_g` earliest members of each
+   group, where `K_g = Σ_{h reachable} max(0, f_h^+ − v_h + min(|B_h|, Σ_a g_a^+))`
+   is an upper bound on the beds the group can obtain. Blocking patients are
+   grouped by (hospital, home region, eligibility) and truncated to the free
+   aftercare places they can reach. Equality of all five optimal levels with and
+   without truncation is tested on 40 random instances (`test_truncation_is_exact`).
+2. **Canonical assignment.** Within a group the solver may choose any of several
+   equivalent patients. The implementation assigns the earliest arrivals (or
+   earliest discharge-ready patients) and fills home facilities first. This
+   leaves every objective level unchanged and makes decisions deterministic.
+3. **Exact shortcuts.**
+   - If no candidate edge exists, the decision is "defer all".
+   - If the home-only greedy rule already assigns every waiting and every
+     blocking patient, that assignment is the unique lexicographic optimum:
+     L1 and L3 are at their upper bounds and L4 = 0 forces home edges, which are
+     unique per patient. The same holds under P3, because C7 never restricts
+     local admissions.
+   - Equivalence of simulations with and without shortcuts is tested for P2
+     and P3 (`test_shortcuts_are_exact`).
+4. **C7 with overflow.** For consistency with C3b, the free capacity in C7 is
+   measured as `f_h^+ − v_h`, which equals `f_h^+` whenever `v_h = 0`. The form
+   used is `Σ_i x_ih − D_h + (π_h + M) β_h ≤ f_h^+ − v_h + M` with
+   `M = v_h + |W_t|`.
+5. **Validation against enumeration.** The full MILP (all five sequential levels,
+   C3b with overflow, and C7 in one third of the instances) is compared with
+   exhaustive enumeration on 60 random instances (`test_milp_matches_enumeration`).
+6. **Fallback.** If any level returns a non-optimal status (time limit 2 s per
+   level, or solver failure), that epoch uses the P1 rule. The fallback is
+   counted in the diagnostics (`test_solver_failure_falls_back_to_p1`).
+7. **Forecast (P3).** The level is simple exponential smoothing of daily
+   local-only arrival counts (completed days only). The hour-of-day profile
+   comes from the last 28 completed days, and releases are averaged over the
+   last 7 days. Protection is `π_h = max(0, ⌈λ̂_r(t, t+H_f) − μ̂_h H_f⌉)`, where
+   `λ̂_r` already counts only local-only arrivals, so the factor `p̂_r` of §5 is
+   implicit. The forecast MAE is evaluated after the fact and reported.
