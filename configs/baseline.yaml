@@ -1,0 +1,50 @@
+# Baseline (S01) model configuration for BorderCare-Sim.
+# ALL values are ILLUSTRATIVE SYNTHETIC ASSUMPTIONS unless docs/literature_to_design.md says otherwise.
+# Internal time unit: hours. Day-based fields are converted by the loader.
+
+run:
+  warmup_days: 30          # discarded for outcome purposes (cohort starts after warm-up)
+  observation_days: 90     # cohort = arrivals in [warmup, warmup + observation)
+  followup_days: 30        # arrivals continue; not part of the cohort
+
+decision:
+  epoch_hours: 1.0         # decision epochs at k * epoch_hours, k >= 1, for ALL policies
+
+network:
+  hospitals:
+    H_NL: {region: NL, capacity: 60}
+    H_DE: {region: DE, capacity: 80}
+  aftercare:
+    AC_NL: {region: NL, capacity: 34}
+    AC_DE: {region: DE, capacity: 45}
+
+demand:
+  base_rate_per_day: {NL: 10.2, DE: 13.6}
+  rate_multiplier: {NL: 1.0, DE: 1.0}   # sustained multipliers (scenarios S02, S05)
+  diurnal_amplitude: 0.5                 # s(t) = 1 + A sin(2*pi*(t_h - (peak - 6))/24)
+  diurnal_peak_hour: 16
+  daily_sigma: 0.10                      # lognormal day-level multiplier, mean 1
+  daily_ar_phi: 0.5                      # AR(1) persistence of the day-level noise
+  regional_correlation: 0.3              # corr of the two regions' day-level noise
+  surges: []                             # list of {region, start_day, end_day, factor}
+
+patients:
+  p_urgent: 0.30
+  p_elig_hospital: {urgent: 0.0, standard: 0.7}   # cross-border admission eligibility
+  p_aftercare: 0.25
+  p_elig_aftercare: 0.6                           # eligibility for non-home aftercare
+  hospital_los: {dist: lognormal, mean_days: 5.0, cv: 0.9}
+  aftercare_los: {dist: gamma, mean_days: 12.0, shape: 2.0}
+
+transfers:
+  hospital_cross_border_minutes: 90      # nominal; home admission travel = 0
+  aftercare_same_country_minutes: 30
+  aftercare_cross_country_minutes: 90
+  travel_cv: 0.3                         # realised = nominal * lognormal(mean 1, cv)
+  admin_delay_mean_hours: 1.0            # exponential, applies to NON-HOME allocations
+
+capacity_changes: []   # list of {facility, start_day, end_day, factor}
+
+# Day conventions for surges / capacity_changes:
+#   start_day / end_day are relative to the START OF THE OBSERVATION WINDOW;
+#   null start_day = beginning of the run, null end_day = end of the run.

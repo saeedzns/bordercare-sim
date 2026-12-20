@@ -1,0 +1,62 @@
+# Scenario matrix (frozen in docs/experiment_protocol.md). Each entry overrides baseline.yaml.
+S01:
+  name: Baseline
+  overrides: {}
+S02:
+  name: Moderate demand increase
+  overrides:
+    demand: {rate_multiplier: {NL: 1.15, DE: 1.15}}
+S03:
+  name: Severe one-sided surge (NL)
+  overrides:
+    demand: {surges: [{region: NL, start_day: 20, end_day: 50, factor: 1.5}]}
+S04:
+  name: Correlated regional surge
+  overrides:
+    demand:
+      regional_correlation: 0.9
+      surges:
+        - {region: NL, start_day: 20, end_day: 50, factor: 1.4}
+        - {region: DE, start_day: 20, end_day: 50, factor: 1.4}
+S05:
+  name: Asymmetric demand
+  overrides:
+    demand: {rate_multiplier: {NL: 1.25, DE: 0.90}}
+S06:
+  name: Reduced hospital capacity (NL)
+  overrides:
+    capacity_changes: [{facility: H_NL, start_day: 20, end_day: 50, factor: 0.80}]
+S07:
+  name: Reduced aftercare capacity
+  overrides:
+    capacity_changes:
+      - {facility: AC_NL, start_day: null, end_day: null, factor: 0.75}
+      - {facility: AC_DE, start_day: null, end_day: null, factor: 0.75}
+S08:
+  name: Increased transfer delays
+  overrides:
+    transfers:
+      hospital_cross_border_minutes: 180
+      aftercare_cross_country_minutes: 180
+      admin_delay_mean_hours: 6.0
+S09:
+  name: Restricted cross-border eligibility
+  overrides:
+    patients:
+      p_elig_hospital: {urgent: 0.0, standard: 0.3}
+      p_elig_aftercare: 0.3
+S10:
+  name: Combined stress (S04 + S07 + S08)
+  overrides:
+    demand:
+      regional_correlation: 0.9
+      surges:
+        - {region: NL, start_day: 20, end_day: 50, factor: 1.4}
+        - {region: DE, start_day: 20, end_day: 50, factor: 1.4}
+    capacity_changes:
+      - {facility: AC_NL, start_day: null, end_day: null, factor: 0.75}
+      - {facility: AC_DE, start_day: null, end_day: null, factor: 0.75}
+    transfers:
+      hospital_cross_border_minutes: 180
+      aftercare_cross_country_minutes: 180
+      admin_delay_mean_hours: 6.0

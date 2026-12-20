@@ -1,0 +1,18 @@
+# Allocation policies (docs/mathematical_formulation.md).
+P0: {kind: greedy, cross_border: false, description: Independent regional planning}
+P1: {kind: greedy, cross_border: true, description: Collaborative greedy heuristic}
+P2:
+  kind: milp
+  cross_border: true
+  description: Collaborative lexicographic MILP (myopic)
+  milp: {time_limit_s: 2.0, priority_base: 1000}
+P3:
+  kind: milp
+  cross_border: true
+  description: P2 + forecast-based protection of local capacity
+  milp: {time_limit_s: 2.0, priority_base: 1000}
+  forecast:
+    horizon_hours: 12          # H_f (fixed at Milestone 0)
+    smoothing_alpha: 0.3       # set on development data (docs/development_report.md)
+    profile_days: 28           # days of history for the hour-of-day profile
+    release_window_days: 7     # moving-average window for bed releases
