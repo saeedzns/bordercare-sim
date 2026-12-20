@@ -1,0 +1,25 @@
+{
+  "files": {
+    "configs/baseline.yaml": "7d3c1bfc972f5efdc1d5226aa3fd84f41ac40381309feb318f78e371231628ad",
+    "configs/policies.yaml": "8e884d3f2c117778b34cff9094cf2a2cc744c3bf6ed306c9288858f33b06c8f6",
+    "configs/scenarios.yaml": "8c39bf7828ce20af0fccb821b18c00cdeda44a7e4bca4c33a4532174953acc65",
+    "configs/sensitivity.yaml": "86a16315d6bfdcd70db923c4a93e769a27ad84c3d70ed26255f6f1d516f2df5d",
+    "docs/experiment_protocol.md": "637d088cae3bee4e7710cfe551a631025de5a7fde4268c91ba896f5dad9b8626",
+    "scripts/analyse_results.py": "577f8668731faf6ad9de4b4addf321eca9db9b05c386232b73fdd735be5720ec",
+    "scripts/run_experiments.py": "d7f8d5e5c237a4256286a73a05d2edb7756aaa35a46e4adad76d51bb78b70c3e",
+    "src/bordercare/analysis.py": "af1571827f48c08c1499d00ecae89dc3efe08b6fdb5955505e630513d3554acb",
+    "src/bordercare/demand.py": "3ae6073e3ea22543691b9145a3a84caabcee8fd9caabc76cf68015d0f47d9b02",
+    "src/bordercare/entities.py": "af9d667bc66c757c3d17d4116ff5cf70bf2c45b02f6abf182c615a0e521596c1",
+    "src/bordercare/experiments.py": "10e756444d8e275ac14522687323a5821b959f45b70e6095ed259dc91a09ce1c",
+    "src/bordercare/forecasting.py": "e269d94a75d120362fba3997abe6549d5bf95350265a0d70f796d3533f9729e3",
+    "src/bordercare/metrics.py": "a8fb168736cc52404e5faccd4646aa8761b242484a9bda8c3518bcc364604c0e",
+    "src/bordercare/optimization.py": "406f3a216a818d8d6abc142afda9b2ae336ff3b165bdc7a93ea870c31238ad77",
+    "src/bordercare/policies.py": "cd92c517a15bb7035c6c99e34840497ff9ab64ddcecac37ec1f35c0177934727",
+    "src/bordercare/resources.py": "c1aea8a27181b7cd27a453c5292c128b1c5430a6dccfc85dc76ccbde175c253a",
+    "src/bordercare/scenarios.py": "d530986e48e5e69c2c069b4f70b6676b198936633c9d68d34db28355a8a86f40",
+    "src/bordercare/seeds.py": "cae46d5eb374a9828ea207c27e93514af8a12ce9d9111c51575de7bf0862e85f",
+    "src/bordercare/simulation.py": "e2c7579a6fa529f4605bf442de70d349ce1a11deafa2dd6c6ea03c834ba399f4"
+  },
+  "frozen_commit": "3bd71d9f99a0663cf872b6c06a1a22fcd59336f8",
+  "frozen_utc": "2026-12-20T17:53:18Z"
+}
