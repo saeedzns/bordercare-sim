@@ -132,7 +132,27 @@ Waiting times are in hours. All analytic values lie inside the simulation's 95% 
 
 ## 3. Operational validity (plausibility only)
 
-DEV_PLAUSIBILITY
+The modelled system is synthetic and **non-observable**, so no comparison with
+a real system is possible (`Sargent2011`). The checks below use only the
+**development** replications (master seed 20261218, reps 0–29;
+`results/development_summary/dev_outcome_overview.csv`). They test whether
+behaviour is directionally plausible. They are not validation against reality.
+
+| Check | Expectation | Development observation | Verdict |
+|---|---|---|---|
+| Calibration occupancy (P0, S01) | hospital in [0.80, 0.92], aftercare in [0.85, 0.97] (rule fixed at M0; `docs/development_report.md` §1) | H_NL 0.888, H_DE 0.875, AC_NL 0.888, AC_DE 0.906 | consistent |
+| Load ordering | aftercare-overloaded scenarios (S02, S07, S10, ρ > 1) show the highest delay shares | mean Y 0.73–0.81 under every policy, versus 0.09–0.20 in S01 | consistent |
+| Degenerate check: home-only policy | P0 ignores transfer delays and eligibility, so P0 outcomes in S08 and S09 must equal S01 exactly under CRN | P0 mean Y identical in S01, S08 and S09 (0.203551) | consistent |
+| Direction of pooling effect | cross-border pooling helps most when demand is asymmetric (S05) or one hospital loses capacity (S06) | P1−P0 mean Y: S05 −0.16, S06 −0.15; S01 −0.11 | consistent |
+| Pooling under joint overload | pooling cannot create capacity when both regions are overloaded | S02, S07, S10: P1 is not better than P0 (mean Y P1 ≥ P0) | consistent, and noted as a negative development finding |
+| Increased transfer delay (S08) | smaller pooling benefit than S01 | P1−P0: S08 −0.078 versus S01 −0.110 | consistent |
+| Restricted eligibility (S09) | smaller pooling benefit than S01 | P1−P0: S09 −0.095 versus S01 −0.110 | consistent |
+| Protection (P3) | protection reserves home capacity, so P3 should differ from P2 only rarely in the baseline | P3 and P2 identical in S01 and S08 | consistent; it also means P3 had little opportunity to matter |
+
+These development outcomes were inspected for plausibility. They were not used
+to choose scenarios or policies (`docs/development_report.md` §8). The
+corresponding frozen-evaluation estimates are in `docs/research_report.md`
+§8.
 
 ## 4. Integrity and reproduction checks
 
