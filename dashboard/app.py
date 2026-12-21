@@ -97,8 +97,8 @@ if have_results:
     st.sidebar.markdown(f"**Analysis tables:** `{adir.name}`")
     for c in D.corrections(rdir):
         st.sidebar.caption(
-            f"Correction {c['id']} ({c['version']}): {c['defect']} Unaffected: {c['unaffected']}. "
-            "See docs/corrections.md."
+            f"Includes documented correction {c['id']} ({c['version']}); the simulation "
+            f"results are unaffected. Details: docs/corrections.md."
         )
     probs = D.consistency_problems(data)
     st.sidebar.markdown(

@@ -152,7 +152,8 @@ admissions into a hospital may not reduce its free beds below a forecast of
 net local-only demand over the next 12 hours. The forecast is exponentially
 smoothed daily counts with an hour-of-day profile, minus forecast releases.
 
-The implementation (`src/bordercare/optimization.py`, SciPy/HiGHS) uses three
+The implementation (`src/bordercare/optimization.py`) uses `scipy.optimize.milp`
+(`[L: SciPy2020]`) with the HiGHS solver (`[L: HuangfuHall2018]`). It uses three
 exact reductions:
 - candidate truncation by an exchange argument;
 - exact integer-weight merging of adjacent levels;
@@ -594,6 +595,7 @@ Each entry gives the citation key used in the text. Access level (full text or a
 - `GlassermanYao1992` Glasserman, P., & Yao, D. D. (1992). Some guidelines and guarantees for common random numbers. *Management Science*, 38(6), 884–908. https://doi.org/10.1287/mnsc.38.6.884
 - `Hoad2010reps` Hoad, K., Robinson, S., & Davies, R. (2010). Automated selection of the number of replications for a discrete-event simulation. *Journal of the Operational Research Society*, 61(11), 1632–1644. https://doi.org/10.1057/jors.2009.121
 - `Hoad2010warmup` Hoad, K., Robinson, S., & Davies, R. (2010). Automating warm-up length estimation. *Journal of the Operational Research Society*, 61(9), 1389–1403. https://doi.org/10.1057/jors.2009.87
+- `HuangfuHall2018` Huangfu, Q., & Hall, J. A. J. (2018). Parallelizing the dual revised simplex method. *Mathematical Programming Computation*, 10(1), 119–142 (online 2017). https://doi.org/10.1007/s12532-017-0130-5
 - `KimWhitt2014` Kim, S.-H., & Whitt, W. (2014). Are call center and hospital arrivals well modeled by nonhomogeneous Poisson processes? *Manufacturing & Service Operations Management*, 16(3), 464–480. https://doi.org/10.1287/msom.2014.0490
 - `Koizumi2005` Koizumi, N., Kuno, E., & Smith, T. E. (2005). Modeling patient flows using a queuing network with blocking. *Health Care Management Science*, 8(1), 49–60. https://doi.org/10.1007/s10729-005-5216-3
 - `Landeiro2019` Landeiro, F., Roberts, K., Gray, A. M., & Leal, J. (2019). Delayed hospital discharges of older patients: a systematic review on prevalence and costs. *The Gerontologist*, 59(2), e86–e97 (online 2017). https://doi.org/10.1093/geront/gnx028
@@ -609,3 +611,4 @@ Each entry gives the citation key used in the text. Access level (full text or a
 - `Sargent2011` Sargent, R. G. (2011). Verification and validation of simulation models. In S. Jain, R. R. Creasey, J. Himmelspach, K. P. White, & M. Fu (Eds.), *Proceedings of the 2011 Winter Simulation Conference* (pp. 183–198). IEEE. https://doi.org/10.1109/WSC.2011.6147750
 - `Sargent2013` Sargent, R. G. (2013). Verification and validation of simulation models. *Journal of Simulation*, 7(1), 12–24. https://doi.org/10.1057/jos.2012.20 — read as abstract only.
 - `Sommer2022` Sommer, A., Rehbock, C., Vos, C., et al. (2022). Impacts and lessons learned of the first three COVID-19 waves on cross-border collaboration in the field of emergency medical services and interhospital transports in the Euregio-Meuse-Rhine: a qualitative review of expert opinions. *Frontiers in Public Health*, 10, 841013. https://doi.org/10.3389/fpubh.2022.841013
+- `SciPy2020` Virtanen, P., Gommers, R., Oliphant, T. E., et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. *Nature Methods*, 17(3), 261–272. https://doi.org/10.1038/s41592-019-0686-2
