@@ -30,7 +30,6 @@ into account.
 
 ## Items left for the owner
 
-- Choose a licence. No licence has been added.
 - Set `main` as the default branch in the GitHub repository settings (the
   branch exists; the setting could not be changed from the AI environment).
 - Review the research design, protocol and report.
