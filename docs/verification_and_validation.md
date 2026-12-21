@@ -180,3 +180,20 @@ There are no data. Every parameter is an illustrative assumption and is listed
 in `configs/`. The literature informed the model structure and the plausible
 orders of magnitude only (`docs/literature_to_design.md`). This is the main
 reason no external validity can be claimed.
+
+## 6. Final review (Milestone 6, 2026-12-21)
+
+| Check | Result |
+|---|---|
+| Clean install | A fresh virtual environment with `pip install -r requirements.txt` and `pip install -e .`: all pinned versions installed; `pip check` reports no broken requirements |
+| Dependencies | Python 3.13.18; numpy 2.5.3, pandas 3.0.5, scipy 1.18.1, simpy 4.1.2, matplotlib 3.11.2, PyYAML 6.0.3, streamlit 1.68.0, altair 6.4.0, pytest 9.1.1, ruff 0.17.8 |
+| Lint and format | `ruff check` and `ruff format --check` on `src tests scripts dashboard`: clean |
+| Test suite | Full suite including slow tests: 220 tests pass in the clean environment (about 50 s) |
+| Reproduction | `reproduce.py --quick`: identical; `reproduce.py --analysis`: identical (after correction C1); `--full` not run |
+| Frozen-result integrity | `verify_frozen.py`: all checks pass |
+| Dashboard smoke test | Streamlit served headless and all 7 pages opened in Chromium against the frozen results: 0 exceptions, 0 page errors; the sidebar consistency check passed |
+| Documentation links | `scripts/check_links.py`: all relative links and anchors in 17 Markdown files resolve |
+| CI | GitHub Actions passes on every commit since the frozen results were committed. Earlier failures were in the "Frozen results integrity" step, expected while the evaluation was running |
+| Claim audit | Every number in the report's §§8–10, the abstract and the README summary was checked against the v1.1 analysis tables and the raw results. Corrected during the audit: one wrong direction (DE in S06), one overstated count, one variable count. Citations were adjusted where a claim went beyond what the source register shows was read |
+| Citation audit | Every key cited in the report appears in its reference list and in `docs/source_register.md`, and vice versa. Abstract-only sources are cited only for abstract-level content |
+| Privacy and security | No credentials, personal data, e-mail addresses, machine-specific paths or AI model identifiers in tracked files (pattern scan of the repository) |

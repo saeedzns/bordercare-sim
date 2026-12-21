@@ -12,7 +12,7 @@ AI-generated work. It is updated at every milestone.
 | M3 | — | Development experiments; calibration check; warm-up choice; α choice; experiment runner; seed governance; analysis code; freeze, verify and reproduce tools; experiment protocol; protocol freeze | **Protocol frozen without owner review** (see `docs/experiment_protocol.md`) |
 | M4 | — | Execution of the frozen evaluation; statistical analysis; figures; SHA-256 manifests; sensitivity analyses; detection and versioned correction of an analysis defect (C1, `docs/corrections.md`) | Not reviewed |
 | M5 | — | Dashboard; research report; V&V report; STRESS-DES checklist; learning guide | Not reviewed |
-| M6 | — | Final review (clean install, tests, reproduction, integrity, claim audit) | Not reviewed |
+| M6 | — | Final review (clean install, tests, reproduction, integrity, dashboard smoke test, link, claim and citation audit; `docs/verification_and_validation.md` §6) | Not reviewed |
 
 ## Decisions the AI assistant took on the owner's behalf
 

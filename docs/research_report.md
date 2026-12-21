@@ -451,7 +451,11 @@ There are nine pre-declared variants. Each has 30 replications with a separate
 master seed, 31000001, and each ran after the evaluation. Full tables are in
 `results/sensitivity/sensitivity_report.md`. All 2 190 runs completed without
 failure. With only 30 replications, the intervals are wide: about ±4 pp for
-P1−P0.
+P1−P0. The variants' `run_metadata.json` files record a "dirty" working tree
+and several commits, because documentation and analysis tools were committed
+while the variants ran. `git diff` shows no change to `src/`, `configs/` or
+`scripts/run_experiments.py` between the evaluation and the end of the
+sensitivity runs.
 
 - **Decision epoch 0.5 h or 2 h.**
   - With a 0.5 h epoch, the P1−P0, P2−P1 and P3−P2 effects in S01, S03 and
