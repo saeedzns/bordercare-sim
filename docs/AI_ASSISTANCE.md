@@ -10,7 +10,7 @@ AI-generated work. It is updated at every milestone.
 | M1 | — | SimPy model, synthetic demand generator, greedy policies P0/P1, metrics, M/M/c benchmark, tests | Not reviewed |
 | M2 | — | MILP policies P2/P3 (truncation, merged and skipped stages, shortcuts, fallback), forecaster, optimisation verification tests | Not reviewed |
 | M3 | — | Development experiments; calibration check; warm-up choice; α choice; experiment runner; seed governance; analysis code; freeze, verify and reproduce tools; experiment protocol; protocol freeze | **Protocol frozen without owner review** (see `docs/experiment_protocol.md`) |
-| M4 | — | Execution of the frozen evaluation; statistical analysis; figures; sensitivity analyses | Not reviewed |
+| M4 | — | Execution of the frozen evaluation; statistical analysis; figures; SHA-256 manifests; sensitivity analyses; detection and versioned correction of an analysis defect (C1, `docs/corrections.md`) | Not reviewed |
 | M5 | — | Dashboard; research report; V&V report; STRESS-DES checklist; learning guide | Not reviewed |
 | M6 | — | Final review (clean install, tests, reproduction, integrity, claim audit) | Not reviewed |
 
@@ -44,5 +44,15 @@ into account.
 - No owner mastery or independent implementation is claimed anywhere in this
   repository. `docs/OWNER_LEARNING_GUIDE.md` §4 records exercises completed by
   the owner (none so far).
+- The AI assistant found defect C1 (a non-deterministic bootstrap seed in the
+  frozen analysis script) through its own reproduction check. It corrected the
+  defect under the correction procedure in `docs/corrections.md`. The owner
+  was not consulted.
+- The AI assistant wrote the interpretation of the results (research report
+  §§8–10, README summary). That includes how the S03 result against
+  hypothesis H1 is framed. The owner should check it independently.
+- During the evaluation, CI failed on the commits made before the results
+  existed (step "Frozen results integrity"). That was expected, because the
+  manifest did not exist yet. CI passes from commit 5cb35d4 onwards.
 - Model identifiers of the AI system are deliberately not recorded in the
   repository.

@@ -560,6 +560,18 @@ These limitations are stated as plainly as possible. Several of them could chang
      only as abstracts (`docs/source_register.md`).
 8. **Hardware-dependent runtimes.** Solver times are reported for one machine
    and are not a performance claim.
+9. **The conclusion depends on the outcome measure.** In S03 (and, more
+   weakly, S02 and S07), the pre-declared primary measure and the mean or
+   tail waiting time point in opposite directions.
+   - The primary measure is the share delayed > 4 h.
+   - The confirmatory conclusion follows Y, as pre-declared.
+   - The waiting-time results are exploratory and do not override it.
+   - Neither measure is "correct". A real assessment would need stakeholders
+     to decide which access criterion matters.
+10. **Partial reproduction.** Only 40 of the 12 000 evaluation runs were
+    re-executed (`reproduce.py --quick`). Determinism of the full set is
+    supported by design (pre-generated input tables, no random draws inside
+    the simulator) and by the tests, but it was not checked run by run.
 
 ## 12. Future work
 
