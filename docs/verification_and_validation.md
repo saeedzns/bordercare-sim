@@ -156,7 +156,23 @@ corresponding frozen-evaluation estimates are in `docs/research_report.md`
 
 ## 4. Integrity and reproduction checks
 
-INTEGRITY
+All checks were run after the frozen evaluation finished (2026-12-21 UTC).
+
+| Check | Command | Result |
+|---|---|---|
+| Run completion | `run_metadata.json` | 12 000 rows, 0 failed, 0 retried; evaluation seed 90000001, reps 0–299 |
+| Invariants | checked at every epoch of every run (`Simulation.check_invariants`) | no violation; a violation would have failed the run |
+| Manifest checksums | `python scripts/verify_frozen.py` | OK: 30 files in `MANIFEST.sha256` (v1.0) and `MANIFEST_v1.1.sha256` |
+| Frozen inputs | same | unchanged since the freeze (commit 3bd71d9), apart from the documented correction C1 to `scripts/analyse_results.py` |
+| Grid completeness | same | 12 000 of 12 000 rows; no duplicates; one master seed; 0 configuration-hash mismatches |
+| Simulation reproduction | `python scripts/reproduce.py --quick` | 10 tasks (40 runs; reps chosen as (17i+3) mod 300) re-executed; all non-timing metrics identical |
+| Full reproduction | `python scripts/reproduce.py --full` | **not run** (about 6 h of compute) |
+| Analysis reproduction | `python scripts/reproduce.py --analysis` | v1.0: `scenario_contrasts.csv` differed between runs, which revealed defect C1. v1.1: every table and figure byte-identical |
+| Dashboard consistency | `tests/test_dashboard.py` against the frozen results | summary and confirmatory numbers equal recomputation from raw rows (relative tolerance 1e-9) |
+
+Defect C1 is described in `docs/corrections.md`. It affected only the
+bootstrap interval limits of 8 exploratory rows, by at most 0.025 pp on Y. It
+was not material to any finding.
 
 ## 5. Data validity
 

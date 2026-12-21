@@ -210,7 +210,17 @@ Verification evidence is in `docs/verification_and_validation.md` (§2).
   instances. Truncation and merging are exact on 80 further instances.
   Shortcuts and fallback are verified, and a leakage test shows that decisions
   never depend on unobservable future information.
-- **Evaluation integrity.** EVAL_VV
+- **Evaluation integrity.** All 12 000 runs completed with 0 failures and 0 retries, with
+  invariant checks active in every run. `scripts/verify_frozen.py` confirms
+  the SHA-256 manifests, the frozen inputs and a complete grid with matching
+  configuration hashes. `scripts/reproduce.py --quick` re-executed 10
+  scenario × replication tasks (40 runs) and obtained identical values for
+  every non-timing metric. The full 12 000-run reproduction (`--full`) was
+  not run. `reproduce.py --analysis` exposed one analysis-only defect, a
+  process-randomised bootstrap seed affecting 8 exploratory interval limits.
+  It was corrected as a documented, versioned correction (C1, analysis v1.1;
+  `docs/corrections.md`), and the original v1.0 tables are kept. After the
+  correction, re-analysis reproduces every table and figure byte for byte.
 
 There is **no empirical validation**: the parameters are synthetic and no
 real system is represented. Face validity follows from mechanisms established
@@ -219,15 +229,284 @@ Domain-expert review was not obtained.
 
 ## 8. Results
 
-RESULTS
+All numbers in this section are computed from
+`results/frozen/raw_results.csv` by `scripts/analyse_results.py`. They come from
+the corrected analysis tables in `results/frozen/analysis_v1.1/` (see
+`docs/corrections.md`; the correction changed only 8 exploratory interval
+limits). Effects are paired differences in percentage points (pp); negative
+means fewer delayed admissions. These are **properties of a synthetic model**.
+
+### 8.1 Run completion
+
+All 12 000 evaluation runs completed:
+- 0 failures, 0 retries, 0 excluded replications;
+- wall-clock time 6.0 h on 4 worker processes.
+
+In P2 and P3 the solver always returned an optimal solution (MIP gap 0). There
+were no time-outs and no fallbacks to P1. Solve times:
+- mean per non-trivial epoch: 2.3–8.4 ms, depending on scenario;
+- largest single solve: 0.11 s;
+- largest model in any epoch of any run: 87 variables.
+
+### 8.2 Primary outcome by scenario (Figure 1)
+
+Y is the share of the 90-day cohort with admission delay > 4 h (mean over 300
+replications, 95% t-interval, %):
+
+| Scenario | P0 | P1 | P2 | P3 |
+|---|---|---|---|---|
+| S01 Baseline | 21.5 [19.9, 23.2] | 9.6 [8.2, 10.9] | 9.2 [7.9, 10.5] | 9.2 [7.9, 10.5] |
+| S02 Demand +15% | 73.8 [73.2, 74.5] | 74.7 [74.0, 75.5] | 73.2 [72.5, 74.0] | 73.2 [72.5, 74.0] |
+| S03 NL surge | 40.9 [39.7, 42.1] | 44.2 [42.5, 45.9] | 43.3 [41.7, 45.0] | 43.3 [41.7, 45.0] |
+| S04 Correlated surge | 62.0 [61.3, 62.7] | 60.3 [59.6, 60.9] | 59.3 [58.7, 59.9] | 59.3 [58.7, 59.9] |
+| S05 Asymmetric demand | 41.5 [41.3, 41.7] | 33.0 [30.4, 35.6] | 31.9 [29.4, 34.4] | 31.9 [29.4, 34.4] |
+| S06 NL capacity −20% | 31.4 [29.9, 32.9] | 17.9 [16.3, 19.6] | 17.5 [15.9, 19.1] | 17.5 [15.9, 19.1] |
+| S07 Aftercare −25% | 79.1 [78.7, 79.6] | 80.1 [79.9, 80.4] | 77.8 [77.5, 78.0] | 77.8 [77.5, 78.0] |
+| S08 Transfer delays | 21.5 [19.9, 23.2] | 12.9 [11.4, 14.5] | 12.2 [10.8, 13.6] | 12.2 [10.8, 13.6] |
+| S09 Restricted eligibility | 21.5 [19.9, 23.2] | 11.2 [9.8, 12.5] | 11.0 [9.6, 12.3] | 10.9 [9.6, 12.3] |
+| S10 Combined stress | 80.9 [80.6, 81.2] | 81.6 [81.4, 81.8] | 79.3 [79.1, 79.5] | 79.3 [79.0, 79.5] |
+
+The P0 rows of S01, S08 and S09 are identical. This is a design check, not a
+coincidence: P0 never uses cross-border options, and the scenarios share
+common random numbers. The overloaded scenarios (S02, S07, S10) have Y of
+73–82% under every policy.
+
+### 8.3 Confirmatory comparisons (Figure 2)
+
+The 30 comparisons and their classifications, using Bonferroni-adjusted
+bootstrap CIs and δ = 2 pp, are in
+`results/frozen/analysis_v1.1/confirmatory_Y.csv` and the statistical report.
+Summary:
+
+| Comparison | Relevant improvement | Detectable, below δ | Negligible (equivalent) | Inconclusive | Relevant deterioration |
+|---|---|---|---|---|---|
+| P1−P0 | S01, S05, S06, S08, S09 | – | S02, S07, S10 | S03, S04 | – |
+| P2−P1 | S07, S10 | S01–S06, S08, S09 | – | – | – |
+| P3−P2 | – | – | all ten | – | – |
+
+The bootstrap and t-interval classifications agree in all 30 comparisons.
+
+### 8.4 Hypotheses
+
+**H1 (RQ1, confirmatory): partly supported, and contradicted in S03.**
+- P1 improved Y by more than δ in S05 (−8.5 pp, adjusted CI [−12.4, −4.5])
+  and S06 (−13.5 pp [−15.2, −11.9]).
+- In the baseline the improvement was larger than anticipated: −11.9 pp
+  [−13.6, −10.3].
+- In **S03 (one-sided NL surge), a scenario where H1 predicted a relevant
+  improvement, P1 increased Y by +3.3 pp [+1.2, +5.5].** The class is
+  "inconclusive" only because the interval does not lie wholly above +δ.
+  Under the pre-declared rule, H1 is therefore not supported for S03.
+- In S04 (correlated surge) the effect was −1.7 pp [−2.5, −1.0]
+  (inconclusive), consistent with the expected limit.
+- In the three overloaded scenarios, P1 was equivalent to P0 within ±δ. Its
+  intervals nevertheless lie above zero in S07 (+1.0 [+0.4, +1.7]) and S10
+  (+0.7 [+0.3, +1.0]). These are small but detectable deteriorations, which
+  the "negligible" class does not by itself convey.
+
+**S03 is not a uniform deterioration.** Exploratory secondary outcomes (95%
+CIs, unadjusted) show that P1 cut the mean censored waiting time in S03 from
+78.4 h to 29.6 h (−48.9 h [−51.6, −46.2]) and the 90th percentile from 334 h
+to 86 h. It nonetheless raised the share delayed > 4 h. The 2-hour and 8-hour
+thresholds point the same way, but more weakly at 8 h:
+- Y_θ=2h: +5.5 pp [+4.2, +6.9];
+- Y_θ=8h: +2.1 pp [+0.7, +3.5].
+
+Regionally, NL patients gained −18.5 pp, while DE patients lost +22.6 pp
+[+20.8, +24.5] (Figure 3). One reading consistent with these numbers (it was
+not isolated by a dedicated experiment): in this model, pooling during a
+one-sided surge turned a few very long NL waits into many moderate waits,
+spread over both regions. Cross-border admissions also add 90 min of nominal
+travel and an administrative delay (mean 1 h), and both count towards the
+4-hour threshold. **Whether that counts as an improvement depends on the outcome
+measure.** The pre-declared primary measure says it does not. Similar pairs
+(Y slightly up, mean wait strongly down) occur in S02 (+0.9 pp; −40.3 h) and
+S07 (+1.0 pp; −6.3 h). In S10 both measures worsen under P1: mean wait
++17.5 h, and 22.7 more patients unadmitted at the end of the run.
+
+**H2 (RQ2, P2 vs P1): small effects, relevant only in the aftercare-overloaded
+scenarios.**
+- P2 had lower Y than P1 in all ten scenarios.
+- The difference exceeded δ only in S07 (−2.4 pp [−2.6, −2.2]) and S10
+  (−2.3 pp [−2.5, −2.1]).
+- In S09, where H2 expected the largest benefit, it was −0.2 pp
+  [−0.4, −0.1], below relevance.
+- P2 made fewer non-home admissions than P1 in every scenario, for example
+  S10: 9.5% versus 20.0% of admissions.
+- In S07 and S10, P2 recovered the small P1 deterioration: P2−P0 in S07 is
+  −1.4 pp, and in S10 −1.6 pp.
+
+**H3 (RQ3, exploratory): increase supported, mitigation not supported.**
+- Reducing aftercare capacity (S07 vs S01) raised bed-blocking under P0 by
+  36 662 hours per 1000 cohort patients [36 100, 37 210] and Y by 57.6 pp
+  [56.1, 59.2]. Every policy showed the same direction.
+- Collaboration did not mitigate this. The P1−P0 effect in S07 is
+  12.9 pp [11.9, 14.0] *less favourable* than in S01. Bed-blocking under P1
+  was 572 h/1000 higher than under P0 in S07 [421, 735].
+- A plausible explanation, not isolated experimentally: when both aftercare
+  facilities are overloaded, cross-border placement cannot create aftercare
+  capacity, and cross-border admissions add transfer delay.
+
+**H4 (RQ4, exploratory): partly supported.**
+- The P1 benefit was larger in S05 and S06 than in S04. Contrasts against
+  S04: −6.8 pp [−9.3, −4.1] and −11.8 pp [−12.8, −10.8].
+- It was smaller in S10 (+2.4 pp [+1.9, +2.9] relative to S04).
+- It was **not** larger in S03 than in S04: +5.0 pp [+3.7, +6.4], meaning
+  less favourable. By the pre-declared criterion, H4 is not supported for S03.
+
+**H5 (RQ5, exploratory): supported.** Both changes reduced the P1 benefit
+relative to S01, which was −11.9 pp:
+- longer transfer and administrative delays (S08): +3.4 pp [+3.1, +3.6]
+  less favourable;
+- restricted eligibility (S09): +1.6 pp [+1.5, +1.8] less favourable.
+
+In both, P1 remained a relevant improvement over P0 (S08 −8.6 pp, S09
+−10.3 pp).
+
+**H6 (RQ6, exploratory): supported; aggregate gains can conceal regional
+losses.** The pre-declared concealment indicator flagged S05 for P1, P2 and
+P3 versus P0:
+- aggregate improvement of −8.5 to −9.6 pp;
+- **DE patients worse by +27.6 pp [+25.2, +30.1]** under P1;
+- NL patients better by −43.2 pp.
+
+In S03, DE patients were worse by +22.6 pp. That is not flagged as
+"concealment", because the aggregate did not improve. In S06, both regions
+gained (DE −2.6 pp, NL −27.7 pp). Regional effects of P1
+are shown in Figure 3. Urgent-priority patients improved or were unaffected
+in all scenarios except S07 and S10, where they were worse by +0.5–0.6 pp.
+
+**H7 (RQ7, P3 vs P2): not supported.**
+- P3 was equivalent to P2 in all ten scenarios. Every adjusted interval lies
+  within ±0.2 pp, far inside ±δ.
+- Exploratory subgroup effects were all below 0.12 pp in absolute value,
+  including local-only (ineligible) patients.
+- Protection was active in about 209–601 hourly epochs per run (1601 in S09)
+  out of 5040.
+- The forecast MAE was 1.44–1.81 arrivals per 12 h, against a mean of about
+  3.3.
+- Protection rarely changed a decision. In this model, forecast-based
+  protection with these settings added computation without a measurable
+  effect.
+
+### 8.5 Secondary outcomes (Figures 4, 5 and 7)
+
+- **Bed-blocking.** P1 reduced bed-blocking relative to P0 in every scenario
+  except S07, where it increased. In S05 the 95% CI includes 0.
+- **Waiting times.** Mean censored waiting time fell under P1 in nine of ten
+  scenarios. The exception is S10: +17.5 h [+15.7, +19.2].
+- **Non-home admissions.** The share of admissions outside the home region
+  was 3–21% under P1 and 3–17% under P2/P3. P0 has none, by construction.
+
+### 8.6 Threshold sensitivity (pre-declared secondary metrics)
+
+With θ = 2 h and θ = 8 h, the P1−P0 directions match the primary θ = 4 h in
+every scenario. Every effect keeps its sign. The S03 deterioration shrinks as
+θ grows: +5.5, then +3.3, then +2.1 pp. This is consistent with §8.4: pooling
+removes long waits and adds short ones. The P2−P1 effects are negative at all three thresholds. The P3−P2
+effects stay below 0.1 pp in absolute value at all three.
+
+SENS_RESULTS
 
 ## 9. Statistical analysis
 
-STATS
+- **Pairing and CRN.** Policies within a replication share one pre-generated
+  patient table. For P1−P0, the variance of paired differences was 0.19–0.59
+  times the variance under independent sampling, except S05 (0.93). For P2−P1
+  and P3−P2 the ratio was ≤ 0.17. Pairing therefore shortened the intervals
+  substantially (`crn_efficiency.csv`).
+- **Precision.** The Monte Carlo standard error of the mean paired difference
+  was ≤ 0.68 pp for P1−P0, except S05 (1.26 pp), and ≤ 0.08 pp for P2−P1.
+  Every interval half-width is well below δ = 2 pp, except P1−P0 in S05: its
+  adjusted CI [−12.4, −4.5] is wide, but still lies wholly below −δ.
+- **Robustness of the interval method.** The Bonferroni-adjusted percentile
+  bootstrap and the adjusted t-interval give the same classification in all
+  30 confirmatory comparisons. BCa intervals are stored alongside.
+- **Multiplicity.** After Holm adjustment over m = 30, the P1−P0 and P2−P1
+  comparisons have p < 0.05, except P1−P0 in S02 (p = 0.07). No P3−P2
+  comparison does: the smallest adjusted p is 0.42.
+  - Statistical significance is not the decision criterion: the relevance
+    classification against δ is.
+  - Several "significant" effects are practically negligible. Examples are
+    P1−P0 in S07 and S10, and most P2−P1 effects.
+- **Exploratory analyses** use unadjusted 95% intervals. They include
+  subgroups, secondary outcomes, scenario contrasts (paired by replication
+  across scenarios), the concealment indicator and the θ variants. Read them
+  as descriptive. There are more than 1000 exploratory intervals (17 metrics ×
+  6 comparisons × 10 scenarios), so many would exclude zero by chance alone.
+- **Warm-up and run length.** The 90-day warm-up was chosen on development
+  data (MSER-5, queue-slope check). In the overloaded scenarios S02, S07 and
+  S10, queues are not stationary, so absolute levels there depend on run
+  length (§11). Their between-policy differences are read as differences
+  within a 90-day window.
+- **Failed runs.** None. The pre-declared rule (exclude a failed
+  scenario × replication for all policies) was therefore not used
+  (`excluded_replications.csv` is empty).
 
 ## 10. Discussion
 
-DISCUSSION
+**What the model suggests.** In this synthetic two-region network, letting
+the allocation rule use the neighbour's hospital and aftercare beds (P1)
+reduced the share of patients waiting more than 4 hours by 8–14 pp in five of
+ten scenarios. These were scenarios where one region had spare capacity, or
+where capacity was moderately loaded on both sides. When both regions were
+structurally short of aftercare (S02, S07, S10), pooling did not help on the
+primary measure. Its effect was within ±2 pp, with small detectable
+deteriorations. That matches basic queueing intuition: pooling redistributes
+capacity but does not create it.
+
+**The most informative result is the one that went against the hypothesis.**
+In the one-sided surge (S03), pooling raised the 4-hour delay share by 3.3 pp
+while cutting mean waiting time by 49 h. The receiving region's own patients
+bore the cost: DE delays > 4 h rose by 23 pp. A similar but formally
+"concealed" pattern appears in S05. Which measure matters (a threshold share,
+a mean, a tail percentile, or a regional gap) is a value judgement, and this
+study cannot make it. The model shows that the judgement changes the
+conclusion. Any real evaluation of cross-border pooling should report regional
+and threshold-sensitive outcomes, not one aggregate.
+
+**Optimisation versus heuristic.** The lexicographic MILP (P2) was never
+worse than the greedy rule (P1) on Y, and it made far fewer non-home
+admissions. Its benefit on Y exceeded δ only in S07 and S10, the two
+scenarios with the most severe aftercare shortage, by about 2.3–2.4 pp. In this small network, a sensible priority
+heuristic captured most of what optimisation could achieve per epoch. The
+mechanism was not isolated. In S07, P2 also had less bed-blocking than P1
+(−471 h per 1000 patients) and fewer non-home admissions (15.0% versus
+21.4%). Per-epoch solve times were milliseconds, so computation is not a
+barrier at this scale. That would need re-checking for larger networks.
+
+**Forecast-aware protection.** P3 had no measurable effect. This could mean
+that protection is unhelpful in this setting. It could equally reflect design
+choices that were not tuned on outcomes, by intention: the 12-hour horizon,
+the forecast quality (MAE about 1.5 arrivals per 12 h against a mean of
+about 3.3), and the protection rule. The sensitivity variants with 6-hour and
+24-hour horizons (§8.7) address only part of this. We therefore conclude
+only that *this* P3 specification did not matter here.
+
+**Relation to the literature.** The direction of the findings matches
+established mechanisms:
+- bed-blocking dominates delays when aftercare is short (`[L: ElDarzi1998]`,
+  `[L: Koizumi2005]`, `[L: Rashwan2015]`);
+- sharing resources helps most when the entities' demand peaks at different
+  times (`[L: Mehrotra2020]`, abstract);
+- Dijkstra et al. (2023) `[L: Dijkstra2023]` build fairness explicitly into
+  dynamic balancing of patients across hospitals. Our S03 and S05 results
+  illustrate why such distributional criteria matter.
+
+We make no claim of novelty beyond the combination and the transparent,
+pre-registered-style protocol of a synthetic study. We also make no claim
+that the numbers transfer to any real border region.
+
+**What would be needed for practical relevance.** Every parameter here is
+illustrative:
+- real arrival, length-of-stay and aftercare data;
+- legal and administrative constraints on cross-border admission;
+- patient preferences and travel burden;
+- domain-expert review.
+
+Without these, the results show what *can* happen in a plausible model. They
+do not show what *would* happen anywhere. They support no recommendation for
+or against any real collaboration.
 
 ## 11. Limitations
 
