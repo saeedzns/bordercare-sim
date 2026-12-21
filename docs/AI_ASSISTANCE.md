@@ -31,8 +31,8 @@ into account.
 ## Items left for the owner
 
 - Choose a licence. No licence has been added.
-- Create the `main` default branch. All work is on a development branch.
-- Decide on repository visibility. Nothing has been made public.
+- Set `main` as the default branch in the GitHub repository settings (the
+  branch exists; the setting could not be changed from the AI environment).
 - Review the research design, protocol and report.
 
 ## Notes

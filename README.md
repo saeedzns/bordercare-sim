@@ -145,7 +145,7 @@ unchanged, and it never overwrites existing results.
 | M3 Development experiments + freeze | done (protocol not reviewed by the owner before freezing) |
 | M4 Frozen evaluation | done: 12 000 runs, 0 failed; one analysis-only correction (C1); 9 sensitivity variants (2 190 runs) |
 | M5 Dashboard + report | done (not reviewed by the owner) |
-| M6 Final review | done ([V&V §6](docs/verification_and_validation.md#6-final-review-milestone-6-2026-12-21)); owner-gated items open: licence, `main` branch, visibility |
+| M6 Final review | done ([V&V §6](docs/verification_and_validation.md#6-final-review-milestone-6-2026-12-21)); open: licence choice |
 
 ## Licence
 
