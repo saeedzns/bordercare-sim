@@ -45,10 +45,36 @@ restrictions, distributional effects and forecasting
 
 ## Results
 
-RESULTS_SUMMARY
+These results come from the frozen evaluation: 12 000 runs, 0 failed,
+analysis v1.1. They describe a **synthetic model only**. Effects are on Y, the
+share of patients whose admission is delayed by more than 4 h, with
+Bonferroni-adjusted 95% CIs and a relevance margin δ = 2 percentage points.
+
+- **Cross-border collaboration (P1 vs P0)** gave a relevant improvement in 5
+  of 10 scenarios: −8.5 to −13.5 pp in the baseline, asymmetric demand,
+  hospital-capacity loss, longer transfer delays and restricted eligibility.
+  - When both regions lacked aftercare capacity (S02, S07, S10), it did not
+    help: the effects were within ±2 pp, with small detectable
+    deteriorations.
+  - **Contrary to hypothesis H1, in a one-sided surge (S03) it raised Y by
+    3.3 pp [1.2, 5.5]**, while cutting mean waiting time by 49 h. The
+    receiving region's patients bore the cost (+22.6 pp).
+- **Aggregate gains can hide regional losses.** In S05, Y improved overall by
+  8.5 pp while patients in the receiving region were worse by 27.6 pp.
+- **MILP vs greedy (P2 vs P1)**: P2 was better in every scenario but by
+  less than 2 pp, except under severe aftercare shortage (S07, S10:
+  −2.3 to −2.4 pp). P2 also made far fewer cross-border admissions.
+  Solves took milliseconds.
+- **Forecast-based protection (P3 vs P2)** had no measurable effect in any
+  scenario.
+- One analysis-only defect was found after the evaluation and corrected
+  transparently ([`docs/corrections.md`](docs/corrections.md)). The
+  simulation results were unaffected.
+
+None of this is evidence about any real border region or health system.
 
 Full results: [`docs/research_report.md`](docs/research_report.md) and
-[`results/frozen/analysis/statistical_report.md`](results/frozen/analysis/statistical_report.md).
+[`results/frozen/analysis_v1.1/statistical_report.md`](results/frozen/analysis_v1.1/statistical_report.md).
 
 ## Installation
 
@@ -82,7 +108,7 @@ unchanged, and it never overwrites existing results.
 | `src/bordercare/` | model: `scenarios`, `demand`, `entities`, `resources`, `simulation`, `policies`, `optimization`, `forecasting`, `metrics`, `experiments`, `analysis`, `seeds`, `benchmark` |
 | `configs/` | baseline parameters, scenarios, policies, sensitivity variants |
 | `scripts/` | experiment runner, analysis, freeze/verify/reproduce tools, development scripts, benchmark |
-| `results/frozen/` | raw results, analysis tables, logs, metadata, `FREEZE.json`, `MANIFEST.sha256` |
+| `results/frozen/` | raw results, analysis tables (`analysis_v1.1/` current, `analysis/` superseded v1.0), logs, metadata, `FREEZE.json`, manifests, `CORRECTIONS.json` |
 | `results/sensitivity/` | exploratory sensitivity analyses (separate seeds) |
 | `results/development_summary/` | development-stage summaries (not evidence) |
 | `figures/` | figures generated from the frozen results |
@@ -101,6 +127,7 @@ unchanged, and it never overwrites existing results.
 | [`docs/experiment_protocol.md`](docs/experiment_protocol.md) | Frozen protocol |
 | [`docs/development_report.md`](docs/development_report.md) | Development experiments (warm-up, calibration, runtime, precision) |
 | [`docs/verification_and_validation.md`](docs/verification_and_validation.md) | V&V report |
+| [`docs/corrections.md`](docs/corrections.md) | Versioned corrections to frozen artifacts |
 | [`docs/stress_des_checklist.md`](docs/stress_des_checklist.md) | STRESS-DES reporting checklist |
 | [`docs/OWNER_LEARNING_GUIDE.md`](docs/OWNER_LEARNING_GUIDE.md) | Learning guide, exercises, self-assessment |
 | [`docs/AI_ASSISTANCE.md`](docs/AI_ASSISTANCE.md) | Record of AI assistance |

@@ -161,6 +161,12 @@ if page.startswith("1"):
             counts = g.classification.value_counts()
             parts = [f"{v} × {k}" for k, v in counts.items()]
             st.markdown(f"- **{new} vs {ref}** across {len(g)} scenarios: " + "; ".join(parts))
+            worse = g[g.ci_adj_pct_lo > 0]
+            if len(worse):
+                st.markdown(
+                    f"  - ⚠️ {new} is *detectably worse* than {ref} (adjusted CI wholly above 0) "
+                    f"in: {', '.join(worse.scenario)} — whatever the relevance class."
+                )
         tab = conf[["new", "ref", "scenario", "mean", "ci_adj_pct_lo", "ci_adj_pct_hi",
                     "p_holm", "classification"]].copy()  # fmt: skip
         for c in ("mean", "ci_adj_pct_lo", "ci_adj_pct_hi"):

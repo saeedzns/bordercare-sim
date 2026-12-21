@@ -340,7 +340,7 @@ Do each exercise **without AI assistance** first. Then compare with the hints.
    dashboard page 3.
 7. **Paired policy difference.** From `results/frozen/raw_results.csv`, compute
    the mean and a 95% t-interval of Y(P1) − Y(P0) in S01, pairing by `rep`.
-   Compare with `results/frozen/analysis/exploratory_comparisons.csv`.
+   Compare with `results/frozen/analysis_v1.1/exploratory_comparisons.csv`.
 8. **Reproduce a figure.** Re-create `figures/fig1_Y_by_scenario.png` from
    `summary_by_scenario_policy.csv` with your own matplotlib code.
 9. **Interpret a negative finding.** Choose a comparison classified
