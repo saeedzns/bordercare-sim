@@ -1,0 +1,16 @@
+scenario,new,ref,metric,n,mean,median,sd,mcse,rel,p_t,family_size,ci95_pct_lo,ci95_pct_hi,ci95_bca_lo,ci95_bca_hi,ci95_t_lo,ci95_t_hi,ci_adj_pct_lo,ci_adj_pct_hi,ci_adj_t_lo,ci_adj_t_hi,analysis
+S01,P3,P2,Y,30,0,0,0,0,0,1,1,0,0,,,0,0,0,0,0,0,exploratory
+S01,P3,P2,NL_Y,30,0,0,0,0,0,1,1,0,0,,,0,0,0,0,0,0,exploratory
+S01,P3,P2,DE_Y,30,0,0,0,0,0,1,1,0,0,,,0,0,0,0,0,0,exploratory
+S01,P3,P2,non_home_admission_share,30,0,0,0,0,0,1,1,0,0,,,0,0,0,0,0,0,exploratory
+S01,P3,P2,wait_mean_cens,30,0,0,0,0,0,1,1,0,0,,,0,0,0,0,0,0,exploratory
+S03,P3,P2,Y,30,0,0,0,0,0,1,1,0,0,,,0,0,0,0,0,0,exploratory
+S03,P3,P2,NL_Y,30,0,0,0,0,0,1,1,0,0,,,0,0,0,0,0,0,exploratory
+S03,P3,P2,DE_Y,30,0,0,0,0,0,1,1,0,0,,,0,0,0,0,0,0,exploratory
+S03,P3,P2,non_home_admission_share,30,0,0,0,0,0,1,1,0,0,,,0,0,0,0,0,0,exploratory
+S03,P3,P2,wait_mean_cens,30,0,0,0,0,0,1,1,0,0,,,0,0,0,0,0,0,exploratory
+S05,P3,P2,Y,30,0,0,0,0,0,1,1,0,0,,,0,0,0,0,0,0,exploratory
+S05,P3,P2,NL_Y,30,0,0,0,0,0,1,1,0,0,,,0,0,0,0,0,0,exploratory
+S05,P3,P2,DE_Y,30,0,0,0,0,0,1,1,0,0,,,0,0,0,0,0,0,exploratory
+S05,P3,P2,non_home_admission_share,30,0,0,0,0,0,1,1,0,0,,,0,0,0,0,0,0,exploratory
+S05,P3,P2,wait_mean_cens,30,0,0,0,0,0,1,1,0,0,,,0,0,0,0,0,0,exploratory

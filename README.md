@@ -65,6 +65,8 @@ Bonferroni-adjusted 95% CIs and a relevance margin δ = 2 percentage points.
   less than 2 pp, except under severe aftercare shortage (S07, S10:
   −2.3 to −2.4 pp). P2 also made far fewer cross-border admissions.
   Solves took milliseconds.
+  Exploratory sensitivity runs show that this gain depends on how the
+  objective is structured.
 - **Forecast-based protection (P3 vs P2)** had no measurable effect in any
   scenario.
 - One analysis-only defect was found after the evaluation and corrected
@@ -141,8 +143,8 @@ unchanged, and it never overwrites existing results.
 | M1 Core simulation + P0 | done |
 | M2 P1/P2/P3 + optimisation verification | done |
 | M3 Development experiments + freeze | done (protocol not reviewed by the owner before freezing) |
-| M4 Frozen evaluation | STATUS_M4 |
-| M5 Dashboard + report | STATUS_M5 |
+| M4 Frozen evaluation | done: 12 000 runs, 0 failed; one analysis-only correction (C1); 9 sensitivity variants (2 190 runs) |
+| M5 Dashboard + report | done (not reviewed by the owner) |
 | M6 Final review | STATUS_M6 |
 
 ## Licence

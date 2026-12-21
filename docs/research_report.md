@@ -6,7 +6,45 @@ fictional.*
 
 ## Abstract
 
-ABSTRACT
+**Background.** Neighbouring regions could pool hospital and aftercare
+capacity across a national border. Whether and when this improves timely
+access is unclear, and pooling may shift burdens between regions.
+
+**Methods.** We built a synthetic stochastic discrete-event simulation of
+two fictional regions, each with one acute hospital and one aftercare
+facility. Patients waiting for aftercare block hospital beds. Four hourly
+allocation policies were compared:
+- P0: independent regional greedy;
+- P1: collaborative greedy;
+- P2: a collaborative lexicographic MILP;
+- P3: P2 with forecast-based protection of local beds.
+
+They were evaluated in 10 scenarios with 300 replications each, under common
+random numbers and a protocol frozen with checksums. The frozen protocol was
+not reviewed by the project owner. The primary outcome was the share of
+patients whose admission is delayed by more than 4 h. Thirty paired
+confirmatory comparisons were classified against a 2-percentage-point
+relevance margin using Bonferroni-adjusted bootstrap intervals.
+
+**Results.** All 12 000 runs completed.
+- Collaboration (P1 vs P0) reduced the primary outcome by 8.5–13.5 pp in 5
+  of 10 scenarios.
+- It was within ±2 pp when both regions lacked aftercare capacity.
+- Contrary to the pre-declared hypothesis, it raised the outcome by 3.3 pp
+  [1.2, 5.5] in a one-sided demand surge, while reducing mean waiting time by
+  49 h. The receiving region's own patients carried the loss (+22.6 pp).
+- In one scenario, an aggregate improvement of 8.5 pp concealed a 27.6 pp
+  deterioration for one region.
+- The MILP improved on the greedy rule by less than 2 pp, except under severe
+  aftercare shortage (2.3–2.4 pp). Sensitivity analyses showed this gain
+  depends on how the objective is structured.
+- Forecast-based protection had no measurable effect.
+
+**Conclusions.** In this synthetic model, the benefit of cross-border pooling
+depends on where spare capacity exists, on transfer delays, and on which
+access measure and which region one looks at. The study is a methodological
+demonstration. It is not evidence about any real health system, and it
+supports no operational recommendation.
 
 ## 1. Introduction
 
@@ -407,7 +445,46 @@ every scenario. Every effect keeps its sign. The S03 deterioration shrinks as
 removes long waits and adds short ones. The P2−P1 effects are negative at all three thresholds. The P3−P2
 effects stay below 0.1 pp in absolute value at all three.
 
-SENS_RESULTS
+### 8.7 Sensitivity analyses (exploratory)
+
+There are nine pre-declared variants. Each has 30 replications with a separate
+master seed, 31000001, and each ran after the evaluation. Full tables are in
+`results/sensitivity/sensitivity_report.md`. All 2 190 runs completed without
+failure. With only 30 replications, the intervals are wide: about ±4 pp for
+P1−P0.
+
+- **Decision epoch 0.5 h or 2 h.**
+  - With a 0.5 h epoch, the P1−P0, P2−P1 and P3−P2 effects in S01, S03 and
+    S05 have the same sign as in the frozen evaluation and similar size.
+  - With a 2 h epoch, the S05 benefit of P1 is smaller (−4.8 pp
+    [−12.0, +2.5]), and its interval includes 0.
+  - The S03 point estimates stay adverse: +3.7 and +4.6 pp.
+- **Hospital LOS variability ±30%.** Same signs and similar sizes as the frozen
+  estimates in S01 and S03.
+- **Urgent patients cross-border eligible (relaxing A4).** The estimates are
+  close to the frozen ones: S01 −13.8 pp, S03 +3.2 pp, S05 −8.1 pp.
+  Assumption A4 does not drive the main pattern.
+- **P2 with a single weighted objective instead of the lexicographic
+  hierarchy.** The non-home penalty is 0.25 or 0.75 of an admission. **The
+  RQ2 results depend on this choice:**
+  - In S03, weighted P2 beat P1 by −3.8 pp [−4.5, −3.1] (penalty 0.25) and
+    −3.3 pp [−4.0, −2.5] (penalty 0.75). It made far fewer cross-border
+    admissions than P1: 4.8% versus 15.0% of admissions. The frozen
+    lexicographic estimate is −0.9 pp.
+  - In S10, the weighted P2 almost stopped admitting across the border
+    (≤ 0.1%) and had no advantage over P1: −0.04 pp [−0.4, +0.3]. The frozen
+    lexicographic estimate is −2.3 pp.
+  - The frozen conclusion "optimisation helps by more than δ only under
+    aftercare shortage" is therefore specific to the lexicographic objective.
+    The S03 result also suggests that using cross-border admissions more
+    selectively can avoid part of the S03 deterioration. This is consistent
+    with the transfer-delay explanation in §8.4.
+- **P3 forecast horizon 6 h or 24 h.**
+  - P3−P2 stayed within ±0.1 pp.
+  - With a 24 h horizon, protection was active in about 196 epochs per run
+    but never changed a decision: P3 equalled P2 exactly.
+  - The null result for RQ7 is not specific to the 12 h horizon.
+- **Threshold θ = 2 h or 8 h.** See §8.6. These use the frozen runs.
 
 ## 9. Statistical analysis
 
@@ -473,15 +550,20 @@ scenarios with the most severe aftercare shortage, by about 2.3–2.4 pp. In thi
 heuristic captured most of what optimisation could achieve per epoch. The
 mechanism was not isolated. In S07, P2 also had less bed-blocking than P1
 (−471 h per 1000 patients) and fewer non-home admissions (15.0% versus
-21.4%). Per-epoch solve times were milliseconds, so computation is not a
+21.4%). The size of the gain depends on the objective, though (§8.7). A single
+weighted objective gave a larger gain than the lexicographic one in S03 and
+none in S10, mainly by admitting across the border far less often. "The
+value of optimisation" therefore depends on what is being optimised, and the
+pre-declared lexicographic hierarchy is one choice among several.
+Per-epoch solve times were milliseconds, so computation is not a
 barrier at this scale. That would need re-checking for larger networks.
 
 **Forecast-aware protection.** P3 had no measurable effect. This could mean
 that protection is unhelpful in this setting. It could equally reflect design
 choices that were not tuned on outcomes, by intention: the 12-hour horizon,
 the forecast quality (MAE about 1.5 arrivals per 12 h against a mean of
-about 3.3), and the protection rule. The sensitivity variants with 6-hour and
-24-hour horizons (§8.7) address only part of this. We therefore conclude
+about 3.3), and the protection rule. The 6-hour and 24-hour horizon variants (§8.7) were also null,
+but forecast quality and the form of the protection rule were not varied. We therefore conclude
 only that *this* P3 specification did not matter here.
 
 **Relation to the literature.** The direction of the findings matches

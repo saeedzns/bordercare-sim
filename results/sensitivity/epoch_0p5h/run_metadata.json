@@ -1,0 +1,46 @@
+{
+  "environment": {
+    "git_commit": "ca317591c4600c6a253f33205f99ae3022e84370",
+    "git_dirty": true,
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+    "processor_count": 4,
+    "python": "3.13.18",
+    "scipy": "1.18.1",
+    "simpy": "4.1.2"
+  },
+  "extra_overrides": {
+    "decision": {
+      "epoch_hours": 0.5
+    }
+  },
+  "finished_utc": "2026-12-21T00:06:23Z",
+  "label": "epoch_0p5h",
+  "master_seed": 31000001,
+  "n_failed": 0,
+  "n_retried": 0,
+  "n_rows": 360,
+  "policies": [
+    "P0",
+    "P1",
+    "P2",
+    "P3"
+  ],
+  "policy_overrides": {},
+  "replications": [
+    0,
+    29,
+    30
+  ],
+  "scenarios": [
+    "S01",
+    "S03",
+    "S05"
+  ],
+  "stage": "sensitivity",
+  "started_utc": "2026-12-20T23:55:58Z",
+  "theta_h": 4.0,
+  "wall_clock_s": 625.3,
+  "workers": 4
+}

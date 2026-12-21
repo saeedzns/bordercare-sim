@@ -1,0 +1,47 @@
+{
+  "environment": {
+    "git_commit": "420745984910995d046842fb5cefc084b05761d3",
+    "git_dirty": true,
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+    "processor_count": 4,
+    "python": "3.13.18",
+    "scipy": "1.18.1",
+    "simpy": "4.1.2"
+  },
+  "extra_overrides": {
+    "patients": {
+      "p_elig_hospital": {
+        "urgent": 0.5
+      }
+    }
+  },
+  "finished_utc": "2026-12-21T00:31:27Z",
+  "label": "urgent_eligible",
+  "master_seed": 31000001,
+  "n_failed": 0,
+  "n_retried": 0,
+  "n_rows": 270,
+  "policies": [
+    "P0",
+    "P1",
+    "P2"
+  ],
+  "policy_overrides": {},
+  "replications": [
+    0,
+    29,
+    30
+  ],
+  "scenarios": [
+    "S01",
+    "S03",
+    "S05"
+  ],
+  "stage": "sensitivity",
+  "started_utc": "2026-12-21T00:27:17Z",
+  "theta_h": 4.0,
+  "wall_clock_s": 249.8,
+  "workers": 4
+}
