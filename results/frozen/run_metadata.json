@@ -1,0 +1,49 @@
+{
+  "environment": {
+    "git_commit": "3fd32275c9d686c127ba32c29890226ae6f6266e",
+    "git_dirty": false,
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+    "processor_count": 4,
+    "python": "3.13.18",
+    "scipy": "1.18.1",
+    "simpy": "4.1.2"
+  },
+  "extra_overrides": {},
+  "finished_utc": "2026-12-20T23:54:58Z",
+  "label": "evaluation",
+  "master_seed": 90000001,
+  "n_failed": 0,
+  "n_retried": 0,
+  "n_rows": 12000,
+  "policies": [
+    "P0",
+    "P1",
+    "P2",
+    "P3"
+  ],
+  "policy_overrides": {},
+  "replications": [
+    0,
+    299,
+    300
+  ],
+  "scenarios": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10"
+  ],
+  "stage": "evaluation",
+  "started_utc": "2026-12-20T17:53:28Z",
+  "theta_h": 4.0,
+  "wall_clock_s": 21689.8,
+  "workers": 4
+}
