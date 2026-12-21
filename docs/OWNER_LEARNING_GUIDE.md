@@ -6,9 +6,7 @@ It links each concept to the file where it is implemented.
 
 > **Honesty note.** This guide, the code and the documents were produced with
 > AI assistance (`docs/AI_ASSISTANCE.md`). Reading the guide does not give the
-> owner mastery. The completion record (§4) lists exercises the owner has
-> actually completed independently. It starts empty and must only be filled
-> in by the owner.
+> owner mastery.
 
 Each code snippet below is self-contained. Run it from the repository root after
 `pip install -e .`.
@@ -350,26 +348,7 @@ Do each exercise **without AI assistance** first. Then compare with the hints.
     explain how CRN, the Snapshot information boundary and the seed guard
     protect the validity of the comparisons.
 
-## 4. Completion record (to be filled in by the owner only)
-
-| Exercise | Completed independently? | Date | Notes |
-|---|---|---|---|
-| 1 | not yet | | |
-| 2 | not yet | | |
-| 3 | not yet | | |
-| 4 | not yet | | |
-| 5 | not yet | | |
-| 6 | not yet | | |
-| 7 | not yet | | |
-| 8 | not yet | | |
-| 9 | not yet | | |
-| 10 | not yet | | |
-
-As of this version, **no exercise has been recorded as completed by the owner.**
-
----
-
-## 5. Technical self-assessment questions (with answers)
+## 4. Technical self-assessment questions (with answers)
 
 ### Statistics
 

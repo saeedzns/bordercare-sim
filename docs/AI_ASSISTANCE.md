@@ -34,7 +34,6 @@ into account.
 - Create the `main` default branch. All work is on a development branch.
 - Decide on repository visibility. Nothing has been made public.
 - Review the research design, protocol and report.
-- Complete the learning exercises. None is recorded as completed.
 
 ## Notes
 
@@ -42,8 +41,7 @@ into account.
   recorded in `docs/source_register.md`. The owner has not independently read
   the sources.
 - No owner mastery or independent implementation is claimed anywhere in this
-  repository. `docs/OWNER_LEARNING_GUIDE.md` §4 records exercises completed by
-  the owner (none so far).
+  repository.
 - The AI assistant found defect C1 (a non-deterministic bootstrap seed in the
   frozen analysis script) through its own reproduction check. It corrected the
   defect under the correction procedure in `docs/corrections.md`. The owner
