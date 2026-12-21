@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import zlib
 from pathlib import Path
 
 import matplotlib
@@ -49,7 +50,10 @@ def scenario_effect(df, s_new, s_ref, policy, metric):
     a = df[(df.scenario == s_new) & (df.policy == policy)].set_index("rep")[metric]
     b = df[(df.scenario == s_ref) & (df.policy == policy)].set_index("rep")[metric]
     x = (a - b.loc[a.index]).to_numpy(float)
-    bm = an.boot_means(x, an._rng(4, hash((s_new, s_ref, policy, metric)) % 10_000))
+    # Correction C1 (analysis v1.1): the seed key was hash(tuple), which Python
+    # randomises per process; crc32 is deterministic.
+    key = zlib.crc32(f"{s_new}|{s_ref}|{policy}|{metric}".encode()) % 10_000
+    bm = an.boot_means(x, an._rng(4, key))
     lo, hi = an.percentile_ci(bm, 0.95)
     return dict(contrast=f"{metric}({s_new}) - {metric}({s_ref}) under {policy}", metric=metric,
                 mean=float(x.mean()), mcse=float(x.std(ddof=1) / np.sqrt(len(x))),

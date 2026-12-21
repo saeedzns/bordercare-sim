@@ -1,11 +1,11 @@
 """Verify the integrity of the frozen evaluation.
 
 Checks
-1. every file listed in results/frozen/MANIFEST.sha256 exists and matches its SHA-256,
-   and no unlisted file exists in results/frozen/ or figures/;
-2. the frozen inputs (FREEZE.json) still match the current repository (a change is
-   reported; it does not invalidate archived results but means the current code is
-   not the code that produced them);
+1. every file listed in results/frozen/MANIFEST.sha256 (and in any correction
+   manifest named in CORRECTIONS.json) exists and matches its SHA-256, and no
+   unlisted file exists in results/frozen/ or figures/;
+2. the frozen inputs (FREEZE.json) still match the current repository, apart from
+   documented corrections (CORRECTIONS.json, docs/corrections.md);
 3. the raw results contain the complete grid (10 scenarios x 4 policies x 300
    replications) with the evaluation master seed and the frozen config hashes.
 
@@ -25,6 +25,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from freeze_tools import (  # noqa: E402
     FREEZE_FILE,
     FROZEN_DIR,
+    corrections,
+    listed_in_manifests,
+    manifests,
     verify_freeze_inputs,
     verify_manifest,
 )
@@ -38,8 +41,8 @@ def main() -> int:
         print("   FAIL", p)
     ok &= not probs
     if not probs:
-        n = len((FROZEN_DIR / "MANIFEST.sha256").read_text().splitlines())
-        print(f"   OK ({n} files)")
+        names = ", ".join(m.name for m in manifests())
+        print(f"   OK ({len(listed_in_manifests())} files; {names})")
 
     print("2. Frozen inputs unchanged since freeze")
     probs = verify_freeze_inputs()
@@ -49,6 +52,8 @@ def main() -> int:
     if not probs:
         rec = json.loads(FREEZE_FILE.read_text())
         print(f"   OK (frozen at commit {rec['frozen_commit'][:12]}, {rec['frozen_utc']})")
+        for c in corrections():
+            print(f"   documented correction {c['id']} ({c['version']}): {', '.join(c['files'])}")
 
     print("3. Completeness of the evaluation grid")
     raw = FROZEN_DIR / "raw_results.csv"

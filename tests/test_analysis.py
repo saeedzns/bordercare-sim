@@ -113,3 +113,20 @@ def test_seed_policy():
         check_seed(EVAL_MASTER_SEED, "reproduction", out_dir="results/frozen/x")
     check_seed(EVAL_MASTER_SEED, "evaluation")
     check_seed(5, "exploratory")
+
+
+def test_analysis_seed_keys_are_deterministic():
+    """Correction C1: Python's built-in hash() of str is randomised per process,
+    so it must never feed a random seed. No project code may call it."""
+    import ast
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    offenders = []
+    for d in ("src", "scripts", "dashboard"):
+        for f in (root / d).rglob("*.py"):
+            for node in ast.walk(ast.parse(f.read_text())):
+                if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                        and node.func.id == "hash"):  # fmt: skip
+                    offenders.append(f"{f.relative_to(root)}:{node.lineno}")
+    assert offenders == []

@@ -93,6 +93,13 @@ if have_results:
     raw = data["raw"][data["raw"]["status"] != "failed"]
     src_label = "FROZEN EVALUATION" if D.is_frozen(rdir) else f"NON-FROZEN ({rdir.name})"
     st.sidebar.markdown(f"**Source:** {src_label}  \n`{rdir.relative_to(ROOT)}`")
+    adir = D.analysis_dir(rdir)
+    st.sidebar.markdown(f"**Analysis tables:** `{adir.name}`")
+    for c in D.corrections(rdir):
+        st.sidebar.caption(
+            f"Correction {c['id']} ({c['version']}): {c['defect']} Unaffected: {c['unaffected']}. "
+            "See docs/corrections.md."
+        )
     probs = D.consistency_problems(data)
     st.sidebar.markdown(
         "Consistency check vs raw rows: "

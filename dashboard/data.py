@@ -7,6 +7,7 @@ or from a live exploratory simulation run in the laboratory page.
 
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 
@@ -30,10 +31,22 @@ def _read(p: Path) -> pd.DataFrame:
     return pd.read_csv(p, keep_default_na=False, na_values=["nan", ""], low_memory=False)
 
 
+def analysis_dir(d: Path) -> Path:
+    """Latest analysis version: a documented correction (CORRECTIONS.json) names it."""
+    c = d / "CORRECTIONS.json"
+    recs = json.loads(c.read_text()) if c.exists() else []
+    return d / (recs[-1]["analysis_dir"] if recs else "analysis")
+
+
+def corrections(d: Path | None = None) -> list[dict]:
+    c = (d or results_dir()) / "CORRECTIONS.json"
+    return json.loads(c.read_text()) if c.exists() else []
+
+
 def load(d: Path | None = None) -> dict[str, pd.DataFrame]:
     d = d or results_dir()
     out = {"raw": _read(d / "raw_results.csv")}
-    for f in sorted((d / "analysis").glob("*.csv")):
+    for f in sorted(analysis_dir(d).glob("*.csv")):
         try:
             out[f.stem] = _read(f)
         except pd.errors.EmptyDataError:

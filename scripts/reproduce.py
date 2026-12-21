@@ -25,6 +25,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 FROZEN = ROOT / "results" / "frozen"
+sys.path.insert(0, str(ROOT / "scripts"))
 TIMING = ("wall_time_s", "solver_runtime_total_s", "solver_runtime_max_s", "solver_runtime_mean_s")
 
 
@@ -67,11 +68,18 @@ def main() -> int:
         cmd = [sys.executable, str(ROOT / "scripts" / "analyse_results.py"), "--in", str(FROZEN),
                "--out", str(tmp / "analysis"), "--figures", str(tmp / "figures")]  # fmt: skip
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
+        from freeze_tools import current_analysis_dir
+
+        cur = current_analysis_dir()
         bad = []
-        for f in sorted((FROZEN / "analysis").glob("*.csv")):
+        for f in sorted(cur.glob("*.csv")):
             if not filecmp.cmp(f, tmp / "analysis" / f.name, shallow=False):
                 bad.append(f.name)
-        print("analysis tables identical" if not bad else f"DIFFERENT: {bad}")
+        for f in sorted((ROOT / "figures").glob("*.png")):
+            if not filecmp.cmp(f, tmp / "figures" / f.name, shallow=False):
+                bad.append("figures/" + f.name)
+        print(f"compared with {cur.relative_to(ROOT)} and figures/")
+        print("analysis tables and figures identical" if not bad else f"DIFFERENT: {bad}")
         return 1 if bad else 0
 
     check_seed(EVAL_MASTER_SEED, "reproduction", tmp)

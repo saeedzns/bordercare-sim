@@ -15,6 +15,7 @@ All results are EXPLORATORY.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -25,13 +26,21 @@ from bordercare.scenarios import load_yaml
 ROOT = Path(__file__).resolve().parents[1]
 SENS = ROOT / "results" / "sensitivity"
 FROZEN = ROOT / "results" / "frozen"
+
+
+def frozen_analysis_dir() -> Path:
+    c = FROZEN / "CORRECTIONS.json"
+    recs = json.loads(c.read_text()) if c.exists() else []
+    return FROZEN / (recs[-1]["analysis_dir"] if recs else "analysis")
+
+
 METRICS = ["Y", "NL_Y", "DE_Y", "non_home_admission_share", "wait_mean_cens"]
 
 
 def main() -> None:
     variants = load_yaml(ROOT / "configs" / "sensitivity.yaml")
     frozen, _ = an.load_raw(FROZEN / "raw_results.csv")
-    fexp = pd.read_csv(FROZEN / "analysis" / "exploratory_comparisons.csv")
+    fexp = pd.read_csv(frozen_analysis_dir() / "exploratory_comparisons.csv")
     rows = []
     for v, spec in variants.items():
         f = SENS / v / "raw_results.csv"

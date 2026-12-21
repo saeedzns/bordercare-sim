@@ -1,0 +1,25 @@
+[
+  {
+    "id": "C1",
+    "version": "analysis v1.1",
+    "date_utc": "2026-12-21T00:02:36Z",
+    "discovered_by": "scripts/reproduce.py --analysis (scenario_contrasts.csv differed between runs)",
+    "files": {
+      "scripts/analyse_results.py": {
+        "sha256_before": "577f8668731faf6ad9de4b4addf321eca9db9b05c386232b73fdd735be5720ec",
+        "sha256_after": "0d497d32f33ecccc3b9919b40ac36c7d191c5e5548443a73eebd6979a450c649"
+      }
+    },
+    "defect": "scenario_effect() seeded its bootstrap with hash((s_new, s_ref, policy, metric)); Python randomises str hashing per process, so the bootstrap CI limits of these rows were not reproducible.",
+    "fix": "seed key zlib.crc32('s_new|s_ref|policy|metric') % 10000 (deterministic).",
+    "affected_outputs": [
+      "scenario_contrasts.csv: 8 exploratory 'S07 - S01 under <policy>' rows, columns ci95_lo and ci95_hi only",
+      "statistical_report.md: the corresponding rows of section 3"
+    ],
+    "unaffected": "raw_results.csv, run log and metadata, all confirmatory results, all other analysis tables, all figures (byte-identical), all point estimates and MCSEs",
+    "materiality": "not material: changes are Monte Carlo noise of the bootstrap (< 0.03 pp on Y); no classification or conclusion changes",
+    "superseded_dir": "analysis",
+    "analysis_dir": "analysis_v1.1",
+    "manifest": "MANIFEST_v1.1.sha256"
+  }
+]
